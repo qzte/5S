@@ -5,6 +5,15 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.24.1] — 2026-12-23
+
+### Corrigido
+
+- **Painel e-ink: uma gravação que falha já não pára as seguintes.** Se a rede caísse ou o ficheiro estivesse ocupado, a app
+  deixava de gravar na pasta do painel até ser reaberta. Agora tenta de novo na alteração seguinte e, sem alterações, de 30 em 30 s;
+  o aviso no topo diz que volta a tentar e sai quando consegue. É a cópia do escritor da v1.28.0 de qzte/e-ink_panel.
+- **Testes:** `smoke-painel.mjs` (falha, recuperação e fim do aviso).
+
 ## [4.24.0] — 2026-11-27
 
 ### Acrescentado
