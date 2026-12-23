@@ -21,10 +21,17 @@
 # fica gravado na configuração git do runner.
 name: CI
 
+# Não corre no push para a main: o PR já testou o resultado do merge. Um push directo para a main NÃO é testado, e o
+# pages.yml publica-o na mesma — mudar sempre por PR.
 on:
-  push:
-    branches: [main]
   pull_request:
+    # Só documentação: não há nada para testar. O README (versão) e o GUIA (guia.html) são excepção: há testes que os lêem.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'README.md'
+      - 'GUIA.md'
   workflow_dispatch:
 
 # Um push novo no mesmo ramo cancela a execução anterior: só interessa o

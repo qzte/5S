@@ -907,8 +907,10 @@ do modelo base, nos três formatos (1.x, 2.0.0, 3.0.0).
 
 ### Integração contínua
 
-`.github/workflows/ci.yml` corre em cada push para `main` e em cada pull
-request, com quatro verificações independentes:
+`.github/workflows/ci.yml` corre em cada pull request (menos nos que só mudam
+documentação que nenhum teste lê), com quatro verificações independentes. Não
+repete depois do merge: um push directo para `main` não é testado, e o
+`pages.yml` publica-o na mesma — mudar sempre por pull request.
 
 | Verificação | O que corre |
 | --- | --- |
