@@ -1,6 +1,6 @@
 <!--
   Auditoria 5S · Supermercados Kaizen — README
-  Versão: 4.24.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.24.1 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Nota: este ficheiro é documentação. Não altera comportamento, formato de dados
         nem API, pelo que acompanha a versão do código em vez de a incrementar.
@@ -8,7 +8,7 @@
 
 # Auditoria 5S · Supermercados Kaizen
 
-**Versão 4.24.0** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
+**Versão 4.24.1** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
 
 Lista de verificação 5S para supermercados, em aplicação web de **ficheiro único**:
 auditoria, histórico, análise, relatório imprimível em PDF e editor de perguntas.
@@ -764,7 +764,7 @@ muda-o. O painel mostra-o na lista e no rodapé da página, para se saber a quem
 antigos.
 
 O formato está em `docs/09-formato-feed.md` do qzte/e-ink_panel. O escritor (no `index.html`) é uma cópia do de lá
-(desde a 4.24.0, a da v1.27.0 do painel, com o `aviso` e a reativação ao clique; ao mudar lá, copiar de novo e subir a versão), com a opção `perguntar` para
+(desde a 4.24.1, a da v1.28.0 do painel, que volta a tentar sozinha quando uma gravação falha; ao mudar lá, copiar de novo e subir a versão), com a opção `perguntar` para
 usar a caixa de diálogo da app em vez de um `prompt()` nativo.
 Para o painel mostrar quem gravou, o `painel.html` tem de ser a v1.13.0 ou mais recente (hoje, a v1.27.0); com um
 `painel.html` mais antigo o campo é ignorado e o resto funciona igual. As versões das três apps e onde se muda o nome

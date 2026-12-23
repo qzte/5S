@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Auditoria 5S · Supermercados Kaizen
-  Versão: 4.24.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.24.1 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Histórico de versões: ver CHANGELOG.md.
 -->
@@ -1977,7 +1977,7 @@ function avisoFotos(info,agora){
 }
 
 
-const APP_VERSION="4.24.0";
+const APP_VERSION="4.24.1";
 document.getElementById("app-ver").textContent="v"+APP_VERSION;
 /* v3.6.1: loadArr() garante que `audits` é uma lista, mas não que cada ELEMENTO
    é uma auditoria. Um `[{"service":"x"}]` escrito por outra página da origem
@@ -7176,7 +7176,8 @@ async function edReset(){
 //
 // Grava `<app>.painel.json` na pasta com createWritable(), que só substitui o ficheiro no close() — o
 // painel nunca lê um ficheiro a meio. Não regrava se os dados forem iguais aos da última escrita.
-// Se a pasta ainda não tem licença, guarda os dados e escreve-os quando a licença for dada.
+// Se a pasta ainda não tem licença, guarda os dados e escreve-os quando a licença for dada. Se uma gravação falhar (a rede
+// caiu, o ficheiro estava ocupado), tenta de novo na alteração seguinte e, sem alterações, de REPETIR_MS em REPETIR_MS.
 // ─────────────────────────────────────────────────────────────────────────────
 
 function criarEscritorPainel({ app, titulo, versaoApp = '', perguntar: perguntarApp = null, reativarAoToque = true }) {
@@ -7184,15 +7185,31 @@ function criarEscritorPainel({ app, titulo, versaoApp = '', perguntar: perguntar
   const FICHEIRO = `${app}.painel.json`;
   const IDB = `painel-feed:${app}`, LOJA = 'kv', CHAVE = 'pasta', CHAVE_AUTOR = 'autor';
   const suportado = typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
+  const REPETIR_MS = 30 * 1000;
   let handle = null, estado = suportado ? 'sem' : 'indisponivel', erro = '', escritoEm = null;
   let pendentes = null, ultimoTexto = '', aEscrever = null, ultimosPedidos = null, autor = '';
   const ouvintes = new Set();
   const avisar = () => { for (const f of ouvintes) { try { f(info()); } catch (e) { /* um ouvinte não estraga os outros */ } } };
-  const mudar = (novo, msg = '') => { estado = novo; erro = msg; novo === 'licenca' ? armar() : desarmar(); avisar(); };
+  const mudar = (novo, msg = '') => {
+    estado = novo; erro = msg;
+    novo === 'licenca' ? armar() : desarmar();
+    clearTimeout(aRepetir);
+    if (novo === 'erro' && handle) { ultimoTexto = ''; aRepetir = setTimeout(repetir, REPETIR_MS); }   // não se sabe o que ficou no ficheiro: regrava
+    avisar();
+  };
+  // Há pasta e nada impede de tentar: depois de um erro também se tenta (sem isto, uma falha passageira parava as gravações até reabrir a app).
+  const podeGravar = () => !!handle && (estado === 'ok' || estado === 'erro');
+  let aRepetir = null;
+  async function repetir() {
+    if (await permissao(false) !== 'granted') { if (estado === 'erro') mudar('licenca'); return; }
+    if (estado !== 'erro') return;                                   // entretanto gravou, ou esqueceu-se a pasta
+    if (!pendentes) pendentes = ultimosPedidos;
+    if (pendentes) await despejar(); else mudar('ok');
+  }
   // O aviso de que o painel NÃO está a receber dados desta app: só nos estados 'licenca' e 'erro' ('sem' e 'indisponivel' não são avarias).
   const aviso = () => estado === 'licenca'
     ? `Sem acesso de gravação à pasta «${handle?.name || ''}»: o painel não recebe dados desta app. ${reativarAoToque ? 'Clique em qualquer sítio da app para dar acesso.' : 'Dê acesso à pasta.'}`
-    : estado === 'erro' ? `Não foi possível gravar na pasta «${handle?.name || ''}»: ${erro || 'erro desconhecido'}` : '';
+    : estado === 'erro' ? `Não foi possível gravar na pasta «${handle?.name || ''}»: ${erro || 'erro desconhecido'}${handle ? ' · Volta a tentar sozinha.' : ''}` : '';
   const info = () => ({ estado, erro, pasta: handle?.name || '', ficheiro: FICHEIRO, escritoEm, autor, aviso: aviso() });
 
   // Sem licença (o browser volta a pedi-la ao reabrir a app), o 1.º clique em qualquer sítio da app pede-a de novo — um passo
@@ -7261,7 +7278,7 @@ function criarEscritorPainel({ app, titulo, versaoApp = '', perguntar: perguntar
   async function definirAutor(nome) {
     await guardarAutor(nome);
     if (!pendentes && ultimosPedidos) pendentes = ultimosPedidos;   // os últimos dados pedidos, com o nome novo
-    if (estado === 'ok') await despejar();
+    if (podeGravar()) await despejar();
   }
   async function pedirAutor() {
     const r = await perguntar(autor);
@@ -7299,7 +7316,7 @@ function criarEscritorPainel({ app, titulo, versaoApp = '', perguntar: perguntar
       return pendentes && estado === 'ok' ? despejar() : undefined;
     }
     aEscrever = (async () => {
-      while (pendentes && estado === 'ok') {
+      while (pendentes && podeGravar()) {
         const dados = pendentes; pendentes = null;
         if (!autor) await guardarAutor('');
         const corpo = autor + '\n' + JSON.stringify(dados);   // um autor novo também conta como mudança
@@ -7360,8 +7377,8 @@ function criarEscritorPainel({ app, titulo, versaoApp = '', perguntar: perguntar
       pendentes = dados; ultimosPedidos = dados;
       if (forcar) ultimoTexto = '';      // regrava mesmo que os dados sejam iguais (p. ex. uma vez por dia: o «gerado» fica de hoje)
       // Mesmo sem nada de novo para gravar, vê se a licença ainda vale: assim a perda dá-se a conhecer logo, e não só na próxima alteração.
-      if (estado === 'ok' && await permissao(false) !== 'granted') { mudar('licenca'); return; }
-      if (estado === 'ok') await despejar();
+      if (podeGravar() && await permissao(false) !== 'granted') { mudar('licenca'); return; }
+      if (podeGravar()) await despejar();
     },
   };
 }

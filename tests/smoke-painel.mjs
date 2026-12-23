@@ -28,6 +28,7 @@ await pg.addInitScript(() => {
   let licenca = "granted";
   window.__PASTA.licenca = v => { licenca = v; };
   window.__PASTA.pedidos = 0;
+  window.__PASTA.falhar = false;
   const handle = {
     kind: "directory", name: "partilhada",
     async queryPermission() { return licenca; },
@@ -36,7 +37,7 @@ await pg.addInitScript(() => {
       if (licenca !== "granted") throw new DOMException("Sem licença", "NotAllowedError");
       return { async createWritable() {
         let t = "";
-        return { async write(x) { t += x; }, async close() { ficheiros[nome] = t; window.__PASTA.escritas++; }, async abort() {} };
+        return { async write(x) { if (window.__PASTA.falhar) throw new DOMException("Sem rede", "NetworkError"); t += x; }, async close() { ficheiros[nome] = t; window.__PASTA.escritas++; }, async abort() {} };
       } };
     },
   };
@@ -114,6 +115,24 @@ check(!(await pg.locator("#aviso-painel").isVisible()), "dada a licença, o avis
 check(await pg.evaluate(() => window.__PASTA.pedidos) === 1, "um só pedido de licença");
 f = await feed();
 check(f.dados.total === 2, "ao dar acesso devia gravar a auditoria que ficou por gravar (tem " + f.dados.total + ")");
+
+/* ---- 3c. (4.24.1) Uma gravação que falha não pára as seguintes: a alteração seguinte grava tudo e o aviso sai. ---- */
+const novaAuditoria = async data => {
+  await pg.locator("[data-v=cfg]").click(); await pg.locator("[data-v=audit]").click();
+  for (const el of await pg.locator("[data-pick]").all()) await el.fill("0");
+  await pg.locator("#f-date").fill(data);
+  await escolherServico(pg); await pg.locator("#btn-save").click();
+};
+await pg.evaluate(() => { window.__PASTA.falhar = true; });
+await novaAuditoria("2026-01-04");
+await pg.locator("#aviso-painel").waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+check((await pg.locator("#aviso-painel-txt").textContent()).includes("Volta a tentar sozinha"), "o aviso devia dizer que volta a tentar");
+await pg.evaluate(() => { window.__PASTA.falhar = false; });
+await novaAuditoria("2026-01-05");
+await pg.locator("#aviso-painel").waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
+check(!(await pg.locator("#aviso-painel").isVisible()), "gravado outra vez, o aviso devia sair");
+f = await feed();
+check(f.dados.total === 4, "depois da falha devia gravar as duas auditorias (tem " + f.dados.total + ")");
 
 /* ---- 4. «Deixar de gravar» (3.6.1) larga a pasta: nada mais é gravado. ---- */
 await pg.locator("[data-v=cfg]").click();
