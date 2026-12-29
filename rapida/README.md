@@ -12,29 +12,29 @@ node tools/bench/comparar.mjs --n 500,5000 --voltas 7    # compara as duas (prec
 O `index.html` continua a ser a única fonte. `scripts/rapida.mjs` copia-o e troca as funções de `funcoes.js` e uns
 poucos trechos. Se um deles mudar na app actual, o script pára e diz qual, para se rever a versão rápida.
 
-## Resultado (4.24.1, 2026-12-29)
+## Resultado (4.26.0, 2026-12-29)
 
 Os mesmos dados inventados, o mesmo Chromium e as mesmas operações, alternando as duas versões; processador a 1/4
 (telemóvel médio simulado); mediana de 7 voltas, em ms. Sem pasta do painel e-ink escolhida.
 
 | Operação | 500: actual | 500: rápida | 5 000: actual | 5 000: rápida |
 | --- | ---: | ---: | ---: | ---: |
-| Abrir a app, até responder | 561 | 427 | 1586 | 652 |
-| Abrir o Histórico | 137 | 138 | 210 | 214 |
-| Histórico: filtrar por nota | 119 | 116 | 200 | 178 |
-| Abrir a Análise | 370 | 333 | 1354 | 887 |
-| Análise: últimos 12 meses | 297 | 265 | 918 | 579 |
-| Abrir as Acções | 231 | 205 | 736 | 542 |
-| Marcar uma acção como feita | 287 | 250 | 1446 | 741 |
-| Bloqueio 2 s depois da alteração | 0 | 0 | 418 | 0 |
-| Abrir a Configuração | 91 | 82 | 157 | 126 |
-| Relatório mensal | 122 | 127 | 211 | 219 |
-| Voltar a Auditar | 81 | 80 | 93 | 94 |
-| Responder a uma pergunta | 50 | 50 | 62 | 58 |
-| Gravar uma auditoria | 258 | 236 | 904 | 807 |
+| Abrir a app, até responder | 482 | 369 | 1418 | 536 |
+| Abrir o Histórico | 121 | 108 | 189 | 175 |
+| Histórico: filtrar por nota | 88 | 96 | 162 | 152 |
+| Abrir a Análise | 347 | 268 | 1306 | 943 |
+| Análise: últimos 12 meses | 281 | 226 | 971 | 606 |
+| Abrir as Acções | 182 | 168 | 580 | 381 |
+| Marcar uma acção como feita | 232 | 190 | 1116 | 664 |
+| Bloqueio 2 s depois da alteração | 0 | 0 | 306 | 0 |
+| Abrir a Configuração | 77 | 79 | 149 | 102 |
+| Relatório mensal | 113 | 118 | 175 | 189 |
+| Voltar a Auditar | 68 | 73 | 76 | 74 |
+| Responder a uma pergunta | 43 | 49 | 51 | 50 |
+| Gravar uma auditoria | 223 | 221 | 739 | 640 |
 
-Diferenças de poucos ms ficam dentro da variação entre voltas. Com 500 auditorias só a abertura da app ganha de forma
-clara. Com uma pasta do painel e-ink escolhida, o ganho ao abrir e o do «bloqueio» são menores (não medidos): esses
+Diferenças de poucos ms ficam dentro da variação entre voltas. Com 500 auditorias, o
+ganho vê-se ao abrir a app e na Análise, e é de cerca de 0,1 s. Com uma pasta do painel e-ink escolhida, o ganho ao abrir e o do «bloqueio» são menores (não medidos): esses
 dados têm mesmo de ser calculados.
 
 **Igualdade.** O mesmo HTML em 11 ecrãs, os mesmos dados do painel e os mesmos dados gravados, com 500 e com 5 000
