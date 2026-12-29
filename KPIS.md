@@ -243,8 +243,29 @@ O registo (`tempo`, ver `sanitizeTempo()`): `inicio` (serviço escolhido), `fim`
 | **Total da equipa** | soma das fases no ano, em horas e em dias (horas por dia em Config, 8 por omissão, guardado no dispositivo) | Capacidade gasta em auditorias |
 
 Cuidados: preparação, trânsito e regresso são indicados pelo auditor (podem
-faltar); o terreno inclui pausas; a pós-auditoria (tempo gasto nas acções) fica
-para uma próxima fase; os totais da equipa juntam os serviços sem tipo.
+faltar); o terreno inclui pausas; a pós-auditoria mede-se à parte, em dias
+(4.3); os totais da equipa juntam os serviços sem tipo.
+
+### 4.3 Depois da auditoria (4.26.0)
+
+`kpisPosAuditoria()`. A2 e o seguimento das acções. De **todos os serviços**, das
+auditorias do ano escolhido nos Indicadores do ano, com internas e externas em
+separado. Em dias de calendário, com datas que a app já guarda.
+
+| Indicador | Fórmula | Como se lê |
+| --- | --- | --- |
+| **Até à última acção feita** | média de `última feitaEm − data da auditoria`, nas auditorias com acções e todas feitas | Quanto demora a fechar o ciclo. n = fechadas, de todas as que têm acções |
+| **Finalizadas** (A2) | auditorias que não estão por finalizar ÷ auditorias do ano | Se o trabalho é fechado |
+| **Dias até finalizar** (A2) | média de `finalizada − data da auditoria` | Só as que têm a data (desde 3.25.0) |
+| **Por finalizar agora** | auditorias por finalizar, de todos os anos | A acabar |
+| **Acções por auditoria** | acções ÷ auditorias do ano | Volume de seguimento |
+| **Dias até ficar feita · dentro do prazo** | `desempenhoAcoes()` das auditorias do ano | Rapidez e cumprimento |
+| **Em atraso agora** | `idadeAcoesAbertas()`, de todos os anos | A resolver |
+| **Pergunta ficou Excelente** | `eficaciaAcoes()` das acções do ano | Se a acção resultou |
+
+Cuidados: são dias de espera, não horas de trabalho; as auditorias com acções
+por fazer ficam fora do número principal, que por isso parece melhor do que é
+quando o n é baixo face ao total; os serviços sem tipo só entram nesse número.
 
 ## 5. Relatório mensal
 
@@ -414,9 +435,10 @@ Por ordem de impacto.
 
 ### O que não se mede
 
-- **Eficácia por serviço ou por responsável**: hoje é um só número global.
-- **Tempo da pós-auditoria** (o tempo gasto nas acções): previsto para uma
-  próxima fase, com as métricas das acções.
+- **Eficácia por serviço ou por responsável**: há o número global e, desde
+  4.26.0, por internas e externas.
+- **Horas de trabalho gastas nas acções**: a pós-auditoria mede-se em dias
+  (4.26.0); as horas teriam de ser pedidas ao marcar a acção como feita.
 - **Acções sem ligação a uma pergunta** não entram na eficácia, e só se avalia
   a auditoria seguinte (não se segue a pergunta mais adiante). Desde 4.8.0
   quase todas as acções novas têm pergunta, porque se escrevem nela.
