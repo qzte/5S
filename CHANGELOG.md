@@ -5,6 +5,13 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.28.1] — 2026-12-29
+
+### Alterado
+
+- **Relatório mensal:** a tabela «Por serviço» mostra só os serviços auditados no mês, no ecrã e no PDF. Os que estão por auditar
+  continuam na Análise, em *Indicadores do ano*.
+
 ## [4.28.0] — 2026-12-29
 
 ### Acrescentado

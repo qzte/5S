@@ -340,10 +340,10 @@ mesmo tamanho (por exemplo, os últimos 3 meses com os 3 meses antes desses). Em
   anterior, e a maior descida fica em destaque. O radar continua por baixo.
 
 **Relatório mensal.** Para a reunião com a direcção: escolha o **mês** e
-carregue em **Abrir relatório mensal**. Mostra, para todos os serviços:
+carregue em **Abrir relatório mensal**. Mostra:
 
 - a média do mês e a diferença face ao mês anterior;
-- cada serviço, do pior para o melhor, com os que ficaram por auditar no fim;
+- cada serviço auditado no mês, do pior para o melhor;
 - os pilares 5S e os responsáveis;
 - as cinco perguntas que mais falharam, e em que serviços;
 - o plano de acção (acções novas, concluídas, em aberto e em atraso).

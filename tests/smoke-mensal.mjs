@@ -62,8 +62,8 @@ const semear = pg => pg.evaluate(() => {
     "o cabeçalho devia ter o mês, a média e as contagens: " + hero.replace(/\s+/g, " "));
   check(/mês anterior: 100\/100 em 1 auditoria\(s\) · -54 pontos/.test(hero.replace(/\s+/g, " ")), "a comparação com Setembro: " + hero.replace(/\s+/g, " "));
   const linhas = (await pg.locator("#mensal-svc tr").allTextContents()).map(t => t.replace(/\s+/g, " "));
-  check(linhas.length === 4 && /Loja B/.test(linhas[1]) && /Loja A/.test(linhas[2]) && /▼ -50/.test(linhas[2]) && /Loja C.*Sem auditoria/.test(linhas[3]),
-    "a tabela dos serviços, do pior para o melhor: " + linhas.join(" | "));
+  check(linhas.length === 3 && /Loja B/.test(linhas[1]) && /Loja A/.test(linhas[2]) && /▼ -50/.test(linhas[2]),
+    "a tabela só com os serviços auditados (4.28.1), do pior para o melhor: " + linhas.join(" | "));
   check(await pg.locator("#mensal-piores tr").count() === 6, "as cinco perguntas que mais falharam, mais o cabeçalho");
   const acoes = (await pg.locator("#mensal-acoes td").allTextContents()).join(",");
   check(acoes === "1,0,1,1" && /no fim do mês/.test(await pg.locator("#mensal-acoes").textContent()), "o plano de acção do mês: " + acoes);

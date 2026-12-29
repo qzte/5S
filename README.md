@@ -1,6 +1,6 @@
 <!--
   Auditoria 5S · Supermercados Kaizen — README
-  Versão: 4.28.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.28.1 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Nota: este ficheiro é documentação. Não altera comportamento, formato de dados
         nem API, pelo que acompanha a versão do código em vez de a incrementar.
@@ -8,7 +8,7 @@
 
 # Auditoria 5S · Supermercados Kaizen
 
-**Versão 4.28.0** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
+**Versão 4.28.1** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
 
 Lista de verificação 5S para supermercados, em aplicação web de **ficheiro único**:
 auditoria, histórico, análise, relatório imprimível em PDF e editor de perguntas.
@@ -746,9 +746,8 @@ mais recente com auditorias) e *Gerar PDF* imprime-o em duas folhas
 
 - **Cabeçalho** — a média do mês e a sua faixa, as auditorias e os serviços
   auditados, a média do mês anterior e a diferença, e as auditorias por faixa.
-- **Por serviço** — os da lista e os que tiveram auditoria, do pior para o
-  melhor: auditorias, média, última nota e a variação face ao mês anterior. Os
-  que não tiveram auditoria aparecem no fim.
+- **Por serviço** — só os auditados no mês (desde 4.28.1), do pior para o
+  melhor: auditorias, média, última nota e a variação face ao mês anterior.
 - **Por pilar 5S** (radar e barras, com a variação) e **por responsável**.
 - **Perguntas que mais falharam** — as cinco com maior proporção de respostas
   sem Excelente, com os Mau e os serviços.
