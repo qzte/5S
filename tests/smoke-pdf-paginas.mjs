@@ -7,6 +7,7 @@
      grelha por responsável a partir da folha 2; nenhuma pergunta (com a
      evidência e o plano) se corta entre folhas; «Folha X de Y» em cada uma. */
 import pw from "playwright";
+import { textoDoPdf } from "./pdf-texto.mjs";
 const { chromium } = pw;
 
 const URL = "http://127.0.0.1:8765/index.html";
@@ -53,8 +54,8 @@ const pdfDaApp = (id) => pg.evaluate(async (id) => {
     d.text = function (s, ...r) { textos.push(String(s)); return t.call(this, s, ...r); }; return d; };
   try {
     const bl = await pdfDaAuditoria(audits.find(a => a.id === id));
-    const txt = new TextDecoder("latin1").decode(new Uint8Array(await bl.arrayBuffer()));
-    return { blocos, onde, textos, paginas: (txt.match(/\/Type\s*\/Page[^s]/g) || []).length, vazia: !document.getElementById("view-pdf").innerHTML };
+    const by = new Uint8Array(await bl.arrayBuffer()), txt = new TextDecoder("latin1").decode(by);
+    return { bin: [...by], blocos, onde, textos, paginas: (txt.match(/\/Type\s*\/Page[^s]/g) || []).length, vazia: !document.getElementById("view-pdf").innerHTML };
   } finally { window.html2canvas = orig; API.addImage = origAdd; window.jspdf.jsPDF = Orig; }
 }, id);
 const impressao = async () => { await pg.emulateMedia({ media: "print" });
@@ -124,6 +125,12 @@ check(JSON.stringify(ordem) === JSON.stringify(["Utilizadores", "Picking", "Repo
   "os grupos pela ordem pedida: " + ordem.join(", "));
 check(r.textos.includes("Folha 3 de 3") && r.textos.includes("Folha 1 de 3"), "cada folha tem «Folha X de Y»: " + r.textos.join(" | "));
 check(r.vazia, "a vista do PDF fica vazia depois de o criar");
+/* 4.28.0: o texto está no ficheiro, invisível por cima da imagem: o do resumo,
+   o dos radares e o da grelha. */
+const txt = textoDoPdf(Buffer.from(r.bin));
+for (const x of ["Normalização", "Grelha de verificação, por responsável", "Evidência", "Plano de acção", "Com oportunidade"])
+  check(txt.includes(x), "o texto do PDF devia ter «" + x + "»: " + txt.slice(0, 300));
+check(/\/Lang \(pt\)/.test(Buffer.from(r.bin).toString("latin1")), "o PDF diz que está em português");
 
 /* ---- 3. Tudo Excelente: a grelha diz isso, sem linhas. ---- */
 await carregar(0, SC.map(() => 2));

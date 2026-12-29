@@ -219,6 +219,8 @@ responsável:
 | 1 | Nota, contagens, radares por pilar 5S e por responsável, a nota de cada responsável com quem esteve presente, e as acções que vinham em aberto de auditorias anteriores |
 | 2 e seguintes | A grelha de verificação, por responsável (Utilizadores, Picking, Reposição, Utilizador e Repositor, Manutenção), só com as perguntas abaixo de Excelente. Cada pergunta leva a evidência (foto e nota) e o plano de acção (acção, responsável, prazo, estado), e nunca fica cortada entre folhas. As Excelentes contam-se no cabeçalho de cada responsável |
 
+No PDF pode pesquisar palavras (Ctrl+F) e seleccionar e copiar o texto.
+
 **Gerar PDF**, no fundo do relatório, imprime o relatório do ecrã como antes:
 folha 1 com os radares e o histórico do serviço, folha 2 com a pontuação, a
 grelha e o plano de acção, e as evidências numa folha à parte.
