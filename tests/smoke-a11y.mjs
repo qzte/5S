@@ -70,7 +70,7 @@ for (const modo of ["light", "dark"]) {
     await abrir();
     await pg.addScriptTag({ content: axe });
     const v = await pg.evaluate(async () => (await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "best-practice"] },
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
       resultTypes: ["violations"]
     })).violations.map(x => x.id + " (" + x.nodes.length + "): " +
       x.nodes.slice(0, 3).map(n => n.target.join(" ")).join(" | ")));
@@ -84,13 +84,104 @@ for (const modo of ["light", "dark"]) {
   await pgg.goto(URL.replace("index.html", "guia.html"));
   await pgg.addScriptTag({ content: axe });
   const vg = await pgg.evaluate(async () => (await axe.run(document, {
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "best-practice"] },
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
     resultTypes: ["violations"]
   })).violations.map(x => x.id + " (" + x.nodes.length + "): " +
     x.nodes.slice(0, 3).map(n => n.target.join(" ")).join(" | ")));
   vg.forEach(x => falhas.push(`[${modo}] Guia: ${x}`));
   await cg.close();
   await pg.close();
+}
+
+/* 4.25.0: o que o axe-core não vê. Num telemóvel estreito (320 px) e táctil,
+   nos dois temas. */
+const ok = (c, m) => { if (!c) falhas.push(m); };
+for (const modo of ["light", "dark"]) {
+  const ctx = await b.newContext({ colorScheme: modo, viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", e => erros.push("320 " + modo + ": " + e));
+  await pg.goto(URL);
+  await pg.evaluate(() => {
+    const it = ITEMS.map(x => Object.assign({}, x));
+    const mk = (id, date, f) => ({ id, service: "Loja A", date, verif: "V",
+      scores: it.map((_, i) => f(i)), raw: it.map(() => null), tgts: it.map(() => null), items: it });
+    localStorage.setItem("audits", JSON.stringify([mk(1, "2026-01-10", i => i % 3), mk(2, "2026-03-05", i => (i + 1) % 3)]));
+    localStorage.setItem("services", JSON.stringify(["Loja A"]));
+  });
+  await pg.reload();
+  const t = m => `[320 ${modo}] ${m}`;
+  /* isMobile alarga a janela ao conteúdo: compara-se com os 320 px pedidos. */
+  const largura = async n => { const w = await pg.evaluate(() => document.documentElement.scrollWidth);
+    ok(w <= 320, t(`${n}: a página tem ${w} px de largura`)); };
+
+  /* A classe da resposta está escrita, e não só na cor. */
+  for (const [v, txt] of [["0", "Excelente"], ["2", "Oportunidade"], ["99", "Mau"], ["", ""]]) {
+    await pg.locator("[data-pick='0']").fill(v);
+    const lido = await pg.evaluate(() => (document.querySelector("[data-cls='0']") || {}).textContent);
+    ok(lido === txt, t(`resposta «${v}»: esperava a classe «${txt}», está «${lido}»`));
+  }
+  /* A explicação de cada pergunta cabe no ecrã, e o botão «i» tem 24 px. */
+  const i24 = await pg.evaluate(() => { const r = document.querySelector(".tip>summary").getBoundingClientRect(); return Math.min(r.width, r.height); });
+  ok(i24 >= 24, t(`o botão «i» tem ${i24} px`));
+  await pg.evaluate(() => document.querySelectorAll(".tip").forEach(d => { d.open = true; }));
+  await largura("Auditar com as explicações abertas");
+  await pg.evaluate(() => document.querySelectorAll(".tip").forEach(d => { d.open = false; }));
+
+  /* Contorno dos campos: 3:1 com o fundo do cartão, em repouso e com o foco. */
+  const contraste = await pg.evaluate(() => {
+    const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+      return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const r = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+    const c = document.querySelector("[data-pick='0']"), fundo = getComputedStyle(c.closest(".card")).backgroundColor;
+    c.blur(); const rep = r(getComputedStyle(c).borderTopColor, fundo);
+    c.focus(); return { rep, foco: r(getComputedStyle(c).outlineColor, fundo) };
+  });
+  ok(contraste.rep >= 3, t("contorno do campo: " + contraste.rep.toFixed(2) + ":1"));
+  ok(contraste.foco >= 3, t("contorno do campo focado: " + contraste.foco.toFixed(2) + ":1"));
+
+  /* Guardar com perguntas por responder leva à primeira que falta. */
+  await pg.evaluate(() => { const s = document.getElementById("f-service"); s.value = "Loja A"; });
+  await pg.locator("[data-pick='0']").fill("0");
+  await pg.locator("#btn-save").click();
+  await pg.locator("#dlg-btns button").first().click();
+  ok(await pg.waitForFunction(() => document.activeElement.dataset.pick === "1", null, { timeout: 3000 }).then(() => true, () => false),
+    t("guardar incompleta: o foco devia ir para a pergunta 2"));
+
+  /* A percorrer com o teclado para trás, nenhum campo fica tapado pela barra de progresso ou pelo menu. */
+  await pg.locator("[data-pick='18']").focus();
+  const tapados = [];
+  for (let k = 0; k < 25; k++) {
+    await pg.keyboard.press("Shift+Tab");
+    const x = await pg.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect();
+      if (!e.closest("#items")) return "";
+      const topo = document.getElementById("aud-prog").getBoundingClientRect().bottom, fundo = document.querySelector("nav").getBoundingClientRect().top;
+      return r.top < topo - 1 || r.bottom > fundo + 1 ? (e.getAttribute("aria-label") || e.id) : ""; });
+    if (x) tapados.push(x);
+  }
+  ok(!tapados.length, t("campos focados e tapados: " + tapados.slice(0, 3).join(" | ")));
+
+  /* O menu diz a vista aberta; ao abrir e fechar um relatório o foco não se perde. */
+  await pg.locator("[data-v=history]").click();
+  ok(await pg.evaluate(() => [...document.querySelectorAll("nav [aria-current=page]")].map(x => x.dataset.v).join()) === "history",
+    t("aria-current devia estar só no Histórico"));
+  await pg.evaluate(() => { document.querySelector(".hist-filt").open = true; });
+  await largura("Histórico");
+  const fora = await pg.evaluate(() => document.getElementById("hf-ate").getBoundingClientRect().right);
+  ok(fora <= 320, t(`Histórico: o filtro «Até» acaba nos ${Math.round(fora)} px`));
+  await pg.locator("[data-rep='0']").click();
+  ok(await pg.evaluate(() => document.activeElement.matches("#view-report h2")), t("ao abrir o relatório, o foco devia ir para o título"));
+  await largura("Relatório");
+  /* Carrega-se pelo DOM: numa página mais larga do que o ecrã (a falha acima) o
+     telemóvel simulado reduz a escala e o clique do Playwright não acerta. */
+  await pg.evaluate(() => document.getElementById("btn-back").click());
+  ok(await pg.evaluate(() => document.activeElement.dataset.v) === "history", t("ao voltar, o foco devia ir para o separador"));
+
+  /* Alvos de toque: 24 px (WCAG 2.5.8) em tudo; 44 px nos botões pequenos. */
+  await pg.locator("[data-v=cfg]").click(); await abrirGruposCfg(pg);
+  const pequenos = await pg.evaluate(() => [...document.querySelectorAll("#view-cfg .btn.small, #view-cfg .seg button")]
+    .filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent.trim()));
+  ok(!pequenos.length, t("botões com menos de 44 px: " + pequenos.slice(0, 4).join(", ")));
+  await ctx.close();
 }
 
 await b.close();

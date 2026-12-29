@@ -5,6 +5,31 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.25.0] — 2026-12-29
+
+### Acrescentado
+
+- **Acessibilidade: a classe da resposta por extenso.** Em cada pergunta do Auditar, «Mau», «Oportunidade» ou «Excelente»
+  aparece escrito assim que se responde, e é anunciado pelos leitores de ecrã. Antes, só a cor da risca o dizia.
+- **Guardar com perguntas por responder leva à primeira que falta**, depois do aviso com o número.
+
+### Alterado
+
+- **Alvos de toque maiores no telemóvel** (só em ecrã táctil): botões pequenos, campos e listas com 44 px de altura, e os
+  botões dos pilares com 36 px. Com rato, os botões ficam como estavam. As caixas de verificação passam a 24 px em todos.
+- O botão «i» de cada pergunta passa de 16 para 24 px, com uma zona de toque de 44 × 36 px.
+- **Contorno dos campos mais escuro** (contraste de pelo menos 3:1), e o do campo focado visível também no tema escuro.
+- **Teclado e leitores de ecrã:** o menu diz qual é a vista aberta (`aria-current`); ao abrir um relatório o foco passa
+  para ele e, ao voltar, para o separador; o campo focado não fica tapado pela barra de progresso nem pelo menu.
+- Com «menos movimento» pedido no aparelho, a app deixa de deslizar a página.
+
+### Corrigido
+
+- **A página já não fica mais larga do que o ecrã** com a explicação «i» aberta, nas tabelas dos relatórios (que passam a deslizar dentro do cartão) e,
+  em ecrãs de 320 px, nos filtros do Histórico.
+- O nome dos botões dos pilares, para comando por voz, é igual ao texto que mostram.
+- **Testes:** `smoke-a11y.mjs` passa a verificar as regras WCAG 2.1 e 2.2 AA e cada um destes pontos.
+
 ## [4.24.1] — 2026-12-23
 
 ### Corrigido

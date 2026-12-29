@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Auditoria 5S · Supermercados Kaizen
-  Versão: 4.24.1 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.25.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Histórico de versões: ver CHANGELOG.md.
 -->
@@ -91,7 +91,7 @@
      modo escuro. O --muted escureceu de #6d7a72 (4,49:1 sobre branco). */
   --green-ink:#1f6f50; --red-ink:#b03a2e; --amber-ink:#8a5a0c;
   --amber-bg:#94600d; --accent-ink:#c2410c;
-  --field:#fdfcf9; --field-2:#fff; --track:#e6e1d4; --chip:#f0ece1;
+  --field:#fdfcf9; --field-2:#fff; --field-line:#8a8474; --track:#e6e1d4; --chip:#f0ece1;
   --photo-bg:#faf8f3; --photo-line:#cfc8b8; --chart-axis:#b9b2a2;
   /* Séries do gráfico de evolução, uma por serviço. */
   --s0:#1f6f50; --s1:#e8500a; --s2:#2f5d9e; --s3:#c98a1b;
@@ -112,7 +112,7 @@
   :root:not([data-tema="claro"]){
     --bg:#101815; --ink:#e3e9e5; --panel:#18231e; --line:#33433b; --muted:#a3b0a8;
     --green-ink:#7dd3ab; --red-ink:#f19b90; --amber-ink:#e9b65f;
-    --field:#111b17; --field-2:#111b17; --track:#2a3832; --chip:#22302a;
+    --field:#111b17; --field-2:#111b17; --field-line:#6f8379; --track:#2a3832; --chip:#22302a;
     --photo-bg:#111b17; --photo-line:#3d4d45; --chart-axis:#55675e;
     --s0:#5cc196; --s1:#f4823f; --s2:#7fa8ea; --s3:#e3b04b;
     --s4:#b993e3; --s5:#ee8478; --s6:#5ec7c0; --s7:#a3b0a8;
@@ -125,7 +125,7 @@
   :root[data-tema="escuro"]{
     --bg:#101815; --ink:#e3e9e5; --panel:#18231e; --line:#33433b; --muted:#a3b0a8;
     --green-ink:#7dd3ab; --red-ink:#f19b90; --amber-ink:#e9b65f;
-    --field:#111b17; --field-2:#111b17; --track:#2a3832; --chip:#22302a;
+    --field:#111b17; --field-2:#111b17; --field-line:#6f8379; --track:#2a3832; --chip:#22302a;
     --photo-bg:#111b17; --photo-line:#3d4d45; --chart-axis:#55675e;
     --s0:#5cc196; --s1:#f4823f; --s2:#7fa8ea; --s3:#e3b04b;
     --s4:#b993e3; --s5:#ee8478; --s6:#5ec7c0; --s7:#a3b0a8;
@@ -158,10 +158,21 @@ main{max-width:760px;margin:0 auto;padding:18px 14px}
   padding:16px;margin-bottom:14px;box-shadow:0 2px 0 rgba(29,42,36,.06)}
 label{display:block;font-family:var(--f-sans);font-size:.7rem;font-weight:700;
   letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--field-line);border-radius:9px;
   font-family:inherit;font-size:1rem;background:var(--field);color:var(--ink);margin-bottom:12px}
-input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green)}
-.row{display:flex;gap:10px}.row>*{flex:1}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green-ink);border-color:var(--green-ink)}
+/* v4.25.0 — acessibilidade. O campo focado nunca fica por baixo da barra de
+   progresso (em cima) nem do menu (em baixo): WCAG 2.4.11. */
+main input,main select,main textarea,main button,main summary,main a{scroll-margin:130px 0 90px}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+/* A classe da resposta por extenso: a risca da pergunta só a dizia pela cor. */
+.item .cls{float:right;margin-left:8px;padding:1px 8px;border-radius:99px;color:#fff;font-weight:700}
+.item .cls:empty{display:none}
+.item.bad .cls{background:var(--red)}.item.mid .cls{background:var(--amber-bg)}.item.done .cls{background:var(--green)}
+/* Tabelas largas: deslizam dentro do cartão, em vez de alargarem a página. */
+@media screen{.tab-rola{overflow-x:auto;position:relative}}
+@media (max-width:360px){.hist-filt .row{flex-wrap:wrap;gap:0}.hist-filt .row>*{flex:1 1 100%}}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 /* v4.8.0: quem está presente, um campo por responsável (duas colunas; uma no telemóvel estreito). */
 .presentes{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 @media (max-width:360px){.presentes{grid-template-columns:1fr}}
@@ -170,7 +181,7 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green
 .pillar .n{background:var(--green);color:#fff;width:26px;height:26px;border-radius:50%;
   display:grid;place-items:center;font-family:var(--f-sans);font-weight:900;font-size:.8rem}
 .item{border-left:4px solid var(--line);padding-left:12px;margin-bottom:16px}
-.item .q{font-size:.95rem;margin:2px 0 4px}
+.item .q{font-size:.95rem;margin:2px 0 4px;position:relative}
 .item .meta{font-size:.7rem;color:var(--muted);font-family:var(--f-sans);letter-spacing:.5px}
 /* Selector de responsável, só em modo de edição (v3.4.0): inline na linha de
    meta, em vez do bloco de largura total que os <select> têm por omissão. */
@@ -180,11 +191,12 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green
    Detalhes: o <details> nativo garante que funciona sem JS e por toque. */
 .tip{display:inline-block;margin-left:6px;vertical-align:middle}
 .tip>summary{list-style:none;cursor:pointer;display:inline-grid;place-items:center;
-  width:16px;height:16px;border-radius:50%;background:#5f6b64;color:#fff;
-  font-family:var(--f-sans);font-weight:900;font-size:.62rem;line-height:1;user-select:none}
+  width:24px;height:24px;border-radius:50%;background:#5f6b64;color:#fff;position:relative;
+  font-family:var(--f-sans);font-weight:900;font-size:.75rem;line-height:1;user-select:none}
+.tip>summary::after{content:"";position:absolute;inset:-6px -10px}
 .tip>summary::-webkit-details-marker{display:none}
 .tip[open]>summary{background:var(--green)}
-.tip .tip-body{position:absolute;z-index:20;margin-top:6px;max-width:min(320px,calc(100vw - 48px));
+.tip .tip-body{position:absolute;z-index:19;left:0;margin-top:6px;max-width:min(320px,100%);
   background:var(--green-dk);color:#e8eae6;border-radius:9px;padding:10px 12px;
   font-family:var(--f-sans);font-size:.7rem;line-height:1.45;letter-spacing:.2px;
   box-shadow:0 6px 20px rgba(0,0,0,.28);text-transform:none;white-space:normal}
@@ -444,9 +456,9 @@ details.grp[open]>summary{border-bottom:1px solid var(--line)}
 .vr-leg{font-size:.72rem;color:var(--muted);margin:4px 0 8px;font-family:var(--f-sans)}
 .vr-leg u{display:inline-block;width:2px;height:10px;background:var(--ink);opacity:.55;vertical-align:-1px;margin:0 4px}
 /* v3.12.0: plano de acção. */
-.chk{display:flex;gap:6px;align-items:flex-start;font-family:var(--f-sans);font-size:.75rem;
+.chk{display:flex;gap:6px;align-items:center;font-family:var(--f-sans);font-size:.75rem;
   letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700;margin:0;cursor:pointer}
-.chk input{width:auto;margin:2px 0 0;flex:0 0 auto}
+.chk input{width:24px;height:24px;margin:0;flex:0 0 auto}
 .acao-linha{padding:8px 0;border-top:1px solid var(--line);font-weight:400;font-size:.82rem}
 .acao-linha:first-of-type{border-top:0}
 .acao-form{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -620,7 +632,7 @@ details.aud-dados[open]>summary{border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.aud-prog .barra i{transition:width .2s}}
 .aud-prog .pils{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .aud-prog .pils::-webkit-scrollbar{display:none}
-.aud-prog .pils button{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-family:var(--f-sans);font-size:.7rem;font-weight:700;cursor:pointer;
+.aud-prog .pils button{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;font-family:var(--f-sans);font-size:.7rem;font-weight:700;cursor:pointer;
   color:var(--muted);background:none;border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 4px}
 .aud-prog .pils button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .aud-prog .pils i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--chip);font-size:.62rem;font-weight:900;color:var(--ink)}
@@ -688,7 +700,7 @@ details.ac-gr[open]>summary{border-bottom:1px solid var(--line)}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;margin-top:8px}
 .legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .ed-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--field)}
-.ed-item textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:9px;font-family:inherit;font-size:.95rem;background:var(--field-2);color:var(--ink);margin-bottom:10px;resize:vertical;min-height:52px}
+.ed-item textarea{width:100%;padding:10px;border:1.5px solid var(--field-line);border-radius:9px;font-family:inherit;font-size:.95rem;background:var(--field-2);color:var(--ink);margin-bottom:10px;resize:vertical;min-height:52px}
 .ed-item .hint{font-size:.72rem;color:var(--muted);margin:-6px 0 10px}
 .ed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .ed-head b{font-family:var(--f-sans);font-size:.8rem;letter-spacing:.5px}
@@ -708,6 +720,18 @@ details.ac-gr[open]>summary{border-bottom:1px solid var(--line)}
 .resp-row button{flex:0 0 auto;border:0;background:var(--red);color:#fff;border-radius:8px;
   padding:9px 12px;font-family:var(--f-sans);font-weight:700;font-size:.7rem;cursor:pointer}
 .resp-row .uso{font-size:.68rem;color:var(--muted);font-family:var(--f-sans)}
+/* v4.25.0: no ecrã táctil, alvos maiores (44 px; 36 px nos pilares, para a
+   barra presa ao topo não tapar o formulário). Com rato, tudo como estava. */
+@media screen and (pointer:coarse){
+  .btn.small,.seg button,.tempo-q .ops button,.tempo-q .ops input,.ac-agrupar button,#cfg-tudo,.resp-row button,.ed-del,
+  main input,main select{min-height:44px}
+  a.btn.small{display:inline-grid;align-items:center}
+  .aud-prog .pils button{min-height:36px}
+  .chk{min-height:44px}
+  main .chk input{min-height:0}
+  .svc-chip button,.svc-row .ed-x{position:relative}
+  .svc-chip button::after,.svc-row .ed-x::after{content:"";position:absolute;inset:-10px}
+}
 /* ---------- Impressão (v1.6.0) ----------
    Layout de duas folhas exactas por relatório:
      Página 1 — cabeçalho da nota + os dois radares e respectivas barras.
@@ -1347,8 +1371,8 @@ details.ac-gr[open]>summary{border-bottom:1px solid var(--line)}
   </form>
 </dialog>
 
-<nav>
-  <button class="tab active" data-v="audit">Auditar</button>
+<nav aria-label="Vistas da aplicação">
+  <button class="tab active" data-v="audit" aria-current="page">Auditar</button>
   <button class="tab" data-v="history">Histórico</button>
   <button class="tab" data-v="stats">Análise</button>
   <button class="tab" data-v="acoes">Acções</button>
@@ -1977,7 +2001,7 @@ function avisoFotos(info,agora){
 }
 
 
-const APP_VERSION="4.24.1";
+const APP_VERSION="4.25.0";
 document.getElementById("app-ver").textContent="v"+APP_VERSION;
 /* v3.6.1: loadArr() garante que `audits` é uma lista, mas não que cada ELEMENTO
    é uma auditoria. Um `[{"service":"x"}]` escrito por outra página da origem
@@ -2023,9 +2047,26 @@ loadResps();
 loadItems();
 
 /* ---------- Navegação ---------- */
+/* v4.25.0: sem deslizar quando o aparelho pede menos movimento. */
+const deslize=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+/* v4.25.0: ao abrir um relatório, o botão que o abriu desaparece e o foco
+   perdia-se. Passa para o título; ao voltar, para o separador. */
+function focarRelatorio(){
+  /* Uma tabela mais larga do que o ecrã desliza no seu cartão, também com o teclado. */
+  document.querySelectorAll("#view-report .card table").forEach(t=>{
+    const d=document.createElement("div");d.className="tab-rola";t.replaceWith(d);d.appendChild(t);
+    if(d.scrollWidth<=d.clientWidth)return;
+    const h=(d.closest(".card")||d).querySelector("h3");
+    d.tabIndex=0;d.setAttribute("role","group");d.setAttribute("aria-label",(h?h.textContent:"Tabela")+", desliza para o lado");
+  });
+  const h=document.querySelector("#view-report h2");
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+}
+function voltarA(v){const t=document.querySelector('.tab[data-v="'+v+'"]');t.click();t.focus({preventScroll:true});}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   document.title=TITULO_APP;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));
+  document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("active",x===t);
+    if(x===t)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});
   ["audit","history","stats","acoes","report","cfg"].forEach(v=>
     document.getElementById("view-"+v).classList.toggle("hidden",v!==t.dataset.v));
   if(t.dataset.v==="history")renderHist();
@@ -2233,7 +2274,7 @@ function renderForm(){
       `<div class="pillar" id="pil${curP}"><span class="n">${curP+1}</span><h2>${esc(PILLARS[curP])}</h2><span class="pp" id="pp${curP}"></span></div>`);}
     box.insertAdjacentHTML("beforeend",`
     <div class="card item" id="it${i}">
-      <div class="meta">Nº ${esc(it.n)} · ${esc(it.t)} · Resp.:${emEdicao?`
+      <div class="meta"><span class="cls" data-cls="${i}" role="status"></span>Nº ${esc(it.n)} · ${esc(it.t)} · Resp.:${emEdicao?`
         <select class="resp-sel" data-edresp="${i}" aria-label="Responsável pela pergunta ${esc(it.n)}">
           ${Object.keys(RESP).map(r=>`<option value="${esc(r)}"${r===it.r?" selected":""}>${esc(RESP[r])}</option>`).join("")}
         </select>`:" "+esc(RESP[it.r])}</div>
@@ -2540,6 +2581,9 @@ function pick(i,el){
   else{rawVals[i]=parseInt(el.value,10)||0;answers[i]=cls;
     /* v4.15.0: a risca da pergunta com a cor da resposta. */
     card.classList.toggle("done",cls===2);card.classList.toggle("mid",cls===1);card.classList.toggle("bad",cls===0);}
+  /* v4.25.0: e a classe por extenso, para quem não distingue as cores. */
+  const cl=card.querySelector("[data-cls]"),txt=cls==null?"":LBL[cls];
+  if(cl&&cl.textContent!==txt)cl.textContent=txt;
   const pc=document.querySelector("[data-pctof='"+i+"']");
   if(pc)pc.textContent=(rawVals[i]!=null&&alvo)
     ?rawVals[i]+" / "+alvo+" = "+Math.round(rawVals[i]/alvo*1000)/10+"%"
@@ -2564,13 +2608,13 @@ function atualizarLive(){
     const idx=IT.map((it,i)=>it.p===p?i:-1).filter(i=>i>=0);if(!idx.length)return;
     const r=idx.filter(i=>answers[i]!=null).length,cls=r===idx.length?"ok":r?"parte":"";
     const pp=document.getElementById("pp"+p);if(pp)pp.textContent=r+"/"+idx.length;
-    pils.push(`<button type="button" class="${cls}" data-ir-pilar="${p}" aria-label="${esc(nome)}: ${r} de ${idx.length} respondidas">`+
-      `<i aria-hidden="true">${cls==="ok"?"✓":p+1}</i>${esc(nome)} ${r}/${idx.length}</button>`);
+    pils.push(`<button type="button" class="${cls}" data-ir-pilar="${p}">`+
+      `<i aria-hidden="true">${cls==="ok"?"✓":p+1}</i>${esc(nome)} ${r}/${idx.length}<span class="sr-only"> respondidas</span></button>`);
   });
   const box=document.getElementById("aud-pils");
   box.innerHTML=pils.join("");
   box.querySelectorAll("[data-ir-pilar]").forEach(b=>b.onclick=()=>{
-    const el=document.getElementById("pil"+b.dataset.irPilar);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});
+    const el=document.getElementById("pil"+b.dataset.irPilar);if(el)el.scrollIntoView({behavior:deslize(),block:"start"});});
   resumoDados();
 }
 /* v4.15.0: o resumo do bloco dos dados da auditoria, lido com ele fechado. */
@@ -2834,7 +2878,13 @@ document.getElementById("btn-save").onclick=async()=>{
     const b=document.getElementById("f-svc-busca");if(b){b.scrollIntoView({block:"center"});b.focus();}
     return;
   }
-  if(Object.keys(answers).length<IT.length){aviso("Faltam "+(IT.length-Object.keys(answers).length)+" itens por avaliar.");return;}
+  if(Object.keys(answers).length<IT.length){
+    await aviso("Faltam "+(IT.length-Object.keys(answers).length)+" itens por avaliar.");
+    /* v4.25.0: e leva à primeira por responder. */
+    const f=document.querySelector("[data-pick='"+IT.findIndex((_,i)=>answers[i]==null)+"']");
+    if(f){f.scrollIntoView({block:"center"});f.focus({preventScroll:true});}
+    return;
+  }
   const dados=colherFormulario();
   /* v3.6.1: a data é obrigatória e tem de ter a forma que sanitizeAudit() exige.
      O <input type=date> pode ser esvaziado, e a auditoria era gravada com
@@ -4116,7 +4166,7 @@ function novaAcaoPara(it){
   if(isResp(it.r))r.value=it.r;
   document.getElementById("acao-item").value=it.n||"";
   t.value="Nº "+it.n+" — "+it.t+": ";
-  document.getElementById("acao-form").scrollIntoView({behavior:"smooth",block:"center"});
+  document.getElementById("acao-form").scrollIntoView({behavior:deslize(),block:"center"});
   t.focus();
 }
 /* Altera as acções da auditoria `auditId`, no sítio (o relatório aberto guarda
@@ -4269,10 +4319,10 @@ function openReport(a){
   document.getElementById("btn-edit").onclick=()=>editAudit(a);
   /* v3.21.0: aberto do separador Acções, «Voltar» volta para lá. */
   const voltar=(document.querySelector(".tab.active")||{dataset:{}}).dataset.v==="acoes"?"acoes":"history";
-  document.getElementById("btn-back").onclick=()=>document.querySelector('[data-v='+voltar+']').click();
+  document.getElementById("btn-back").onclick=()=>voltarA(voltar);
   ["audit","history","stats","acoes","cfg"].forEach(v=>document.getElementById("view-"+v).classList.add("hidden"));
   document.getElementById("view-report").classList.remove("hidden");
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);focarRelatorio();
 }
 
 /* ---------- Acções (v3.21.0) ----------
@@ -4417,10 +4467,10 @@ function openMensal(mes){
   <button class="btn no-print" id="btn-print">Gerar PDF</button>
   <button class="btn ghost no-print" id="btn-back">Voltar</button>`;
   document.getElementById("btn-print").onclick=()=>window.print();
-  document.getElementById("btn-back").onclick=()=>document.querySelector('[data-v=stats]').click();
+  document.getElementById("btn-back").onclick=()=>voltarA("stats");
   ["audit","history","stats","acoes","cfg"].forEach(v=>document.getElementById("view-"+v).classList.add("hidden"));
   document.getElementById("view-report").classList.remove("hidden");
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);focarRelatorio();
 }
 function opcoesMes(){
   const sel=document.getElementById("an-mes");if(!sel)return;
@@ -6972,7 +7022,7 @@ async function askPin(){
   /* v4.10.0: o editor vive no grupo «Perguntas e responsáveis», que pode estar fechado. */
   const gp=document.getElementById("grp-perguntas");if(gp)gp.open=true;
   document.getElementById("ed-panel").classList.remove("hidden");
-  document.getElementById("ed-panel").scrollIntoView({behavior:"smooth"});
+  document.getElementById("ed-panel").scrollIntoView({behavior:deslize()});
   return true;
 }
 /* v4.10.0: Config → Dados → Importar → Perguntas. Abre o editor (com o código) e
@@ -7093,7 +7143,7 @@ async function edDel(i){if(!(await confirmar("Remover esta pergunta?",{sim:"Remo
 function edAdd(){
   edItems.push(normItem({p:0,n:0,t:"Novo tema",r:"U",c:"Nova pergunta",tp:"count",t1:1,t2:3,max:99}));
   renderEditor();
-  document.getElementById("ed-list").lastElementChild.scrollIntoView({behavior:"smooth"});
+  document.getElementById("ed-list").lastElementChild.scrollIntoView({behavior:deslize()});
 }
 function edSave(){
   /* v3.5.2: o enunciado e o tema passam por clean(), com os mesmos limites de
@@ -7976,7 +8026,7 @@ document.querySelectorAll("[data-ac-por]").forEach(b=>b.onclick=()=>{acPor=b.dat
   if(dd){dd.addEventListener("input",()=>resumoDados());dd.addEventListener("change",()=>resumoDados());}}
 on("btn-dados-ok","click",()=>{
   document.getElementById("aud-dados").open=false;
-  const pr=document.getElementById("aud-prog");if(pr)pr.scrollIntoView({behavior:"smooth",block:"start"});
+  const pr=document.getElementById("aud-prog");if(pr)pr.scrollIntoView({behavior:deslize(),block:"start"});
 });
 on("btn-ac-pdf","click",async e=>{
   const bt=e.currentTarget,est=document.getElementById("ac-pdf-estado");
