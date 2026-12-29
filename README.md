@@ -827,6 +827,9 @@ FLUXO.md           Fluxograma (Mermaid) de uma auditoria, do telemóvel ao PDF, 
 guia.html          O guia, publicado com a app (Config → Ajuda) — gerado de GUIA.md
 scripts/guia.mjs   Gera guia.html a partir de GUIA.md (Markdown mínimo, sem dependências)
 scripts/teste-pc.mjs  Gera teste/Auditoria5S-teste.html, a app num só ficheiro para testar no PC (4.8.0)
+rapida/            Versão rápida da app, para comparar com a actual; não é publicada (ver rapida/README.md)
+scripts/rapida.mjs  Gera a versão rápida em rapida/dist/, a partir do index.html
+tools/bench/       Compara as duas versões com os mesmos dados (não corre na CI)
 tests/harness.js   Extrai as funções puras do index.html para teste em Node
 tests/sheetjs.*    Integridade do SheetJS (SHA-256 fixado, e o SRI do carregador)
 tests/*.test.js    Testes unitários (node:test)
