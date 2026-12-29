@@ -4,6 +4,7 @@
    - «Folha X de Y» e o nome do ficheiro com o responsável escolhido;
    - sem acções que passem os filtros, o PDF diz que não há nenhuma. */
 import pw from "playwright";
+import { textoDoPdf } from "./pdf-texto.mjs";
 const { chromium } = pw;
 
 const URL = "http://127.0.0.1:8765/index.html";
@@ -43,6 +44,9 @@ const gerar = async () => {
 let r = await gerar();
 check(r.buf.slice(0, 5).toString() === "%PDF-", "devia ser um PDF");
 const n1 = paginasPdf(r.buf);
+/* 4.28.0: o texto está no ficheiro, e não só na imagem. */
+const txt1 = textoDoPdf(r.buf);
+check(/Plano de acção/.test(txt1) && /Acção 1: retirar as caixas/.test(txt1) && /Acção 50: retirar/.test(txt1), "o PDF devia ter o texto das acções: " + txt1.slice(0, 300));
 check(n1 >= 2, "50 acções deviam ocupar mais de uma folha: " + n1);
 check(/^Plano de acao - \d{4}-\d{2}-\d{2}\.pdf$/.test(r.nome), "o nome do ficheiro: " + r.nome);
 check(!(await pg.locator("#btn-ac-pdf").isDisabled()), "o botão volta a ficar activo");

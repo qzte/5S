@@ -5,6 +5,19 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.28.0] — 2026-12-29
+
+### Acrescentado
+
+- **PDF com texto.** No PDF da auditoria e no do plano de acção já se pode pesquisar, seleccionar e copiar o texto, e um leitor de
+  ecrã consegue lê-lo. O aspecto é o mesmo: cada folha continua a ser uma imagem, com o texto invisível por cima, no mesmo sítio.
+  O ficheiro leva também título e língua. Funções novas: `linhasDeTexto()`, `textoPdf()`, `escreverTexto()` e `identificarPdf()`.
+- **Testes:** `tests/pdf-texto.test.js` (símbolos) e, em `smoke-pdf-paginas.mjs` e `smoke-pdf-plano.mjs`, o texto dentro do ficheiro.
+
+### Corrigido
+
+- **PDF da auditoria:** as barras da nota por responsável voltam a ter cor (saíam cinzentas).
+
 ## [4.27.0] — 2026-12-29
 
 ### Alterado

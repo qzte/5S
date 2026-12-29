@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Auditoria 5S · Supermercados Kaizen
-  Versão: 4.27.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.28.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Histórico de versões: ver CHANGELOG.md.
 -->
@@ -260,8 +260,9 @@ main input,main select,main textarea,main button,main summary,main a{scroll-marg
 .pdf-tab th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#66706c;border-bottom:1px solid #1c2321;padding:4px 6px}
 .pdf-tab td{border-bottom:1px solid #d6dbd8;padding:5px 6px;vertical-align:top}
 .pdf-tab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pdf-barra{display:inline-block;width:60px;height:6px;background:#d6dbd8;border-radius:3px;margin-right:6px;vertical-align:middle;overflow:hidden}
-.pdf-barra i{display:block;height:100%}
+.pdf-barra{display:inline-block;width:60px;height:6px;background:#d6dbd8;border-radius:3px;margin-right:6px;vertical-align:middle;position:relative;overflow:hidden}
+/* v4.28.0: absoluta, senão o html2canvas pinta o fundo cinzento por cima da cor. */
+.pdf-barra i{position:absolute;left:0;top:0;height:100%}
 .pdf-barra i.mau{background:#c62828}.pdf-barra i.op{background:#d98a00}.pdf-barra i.exc{background:#2e7d32}
 .pdf-leg{color:#66706c;font-size:10px;margin-top:10px}
 .pdf-grupo-cab{display:flex;align-items:baseline;gap:10px;background:#eef3f0;border-bottom:2px solid #1c2321;padding:6px 8px;margin-top:6px}
@@ -2059,7 +2060,7 @@ function avisoFotos(info,agora){
 }
 
 
-const APP_VERSION="4.27.0";
+const APP_VERSION="4.28.0";
 document.getElementById("app-ver").textContent="v"+APP_VERSION;
 /* v3.6.1: loadArr() garante que `audits` é uma lista, mas não que cada ELEMENTO
    é uma auditoria. Um `[{"service":"x"}]` escrito por outra página da origem
@@ -6018,6 +6019,58 @@ function pdfHTML(a,lista,fotos,hoje){
   });
   return resumo+unidades.join("");
 }
+/* v4.28.0: o texto do PDF. A folha é uma imagem; por cima dela vai o mesmo
+   texto, invisível e no mesmo sítio, para se poder pesquisar, seleccionar,
+   copiar e ouvir num leitor de ecrã. linhasDeTexto() lê do bloco, na cópia do
+   html2canvas, cada pedaço de linha: {t, x, y, w, h, f}, em px a contar do canto
+   do bloco, pela ordem do HTML. */
+function linhasDeTexto(el){
+  const doc=el.ownerDocument,win=doc.defaultView,o=el.getBoundingClientRect(),out=[];
+  const w=doc.createTreeWalker(el,4),r=doc.createRange();   /* 4: só nós de texto */
+  while(w.nextNode()){
+    const no=w.currentNode,pai=no.parentElement;
+    if(!no.data.trim()||pai.closest("style,script"))continue;
+    const esc1=pai.ownerSVGElement?pai.getScreenCTM().a:1,f=parseFloat(win.getComputedStyle(pai).fontSize)*esc1;
+    let cur=null;
+    for(const m of no.data.matchAll(/\S+/g)){
+      r.setStart(no,m.index);r.setEnd(no,m.index+m[0].length);
+      const q=r.getBoundingClientRect();
+      if(!q.width)continue;
+      /* A mesma linha: a palavra junta-se ao pedaço anterior. */
+      if(cur&&Math.abs(q.top-o.top-cur.y)<f*.5&&q.left-o.left>=cur.x){cur.t+=" "+m[0];cur.w=q.right-o.left-cur.x;}
+      else out.push(cur={t:m[0],x:q.left-o.left,y:q.top-o.top,w:q.width,h:q.height,f});
+    }
+  }
+  return out;
+}
+/* As letras-padrão do PDF só têm os caracteres do Windows-1252. Os símbolos da
+   app trocam-se por texto; outro qualquer perde o acento ou fica «?» — só no
+   texto invisível, porque a imagem mostra-o tal como é. */
+const SIMBOLOS_PDF={"▲":"+","▼":"-","✓":"","≈":"~","≤":"<=","≥":">=","→":"->","−":"-"};
+function textoPdf(t){
+  const cabe=c=>/[\x20-\x7e\xa0-\xff–—‘’“”„•…€™]/.test(c);
+  return [...String(t||"").normalize("NFC")].map(c=>cabe(c)?c:c in SIMBOLOS_PDF?SIMBOLOS_PDF[c]
+    :[...c.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")].map(d=>cabe(d)?d:"?").join("")).join("").trim();
+}
+/* Escreve no PDF o texto invisível das linhas cujo meio está entre y0 e y1 (px do
+   bloco). `k`: mm por px; `x`,`y`: onde ficou, em mm, o canto da imagem. */
+function escreverTexto(doc,linhas,k,x,y,y0,y1){
+  /* A largura e o modo invisível não passam para o cabeçalho e o rodapé. */
+  doc.saveGraphicsState();
+  doc.setFont("helvetica","normal");
+  for(const l of linhas){
+    const meio=l.y+l.h/2;if(meio<y0||meio>=y1)continue;
+    const t=textoPdf(l.t);if(!t)continue;
+    doc.setFontSize(l.f*k*72/25.4);
+    const larg=doc.getTextWidth(t);if(!larg)continue;
+    doc.text(t,x+l.x*k,y+(meio-y0+l.f*.35)*k,{renderingMode:"invisible",horizontalScale:l.w*k/larg});
+  }
+  doc.restoreGraphicsState();
+}
+/* O título e a língua do ficheiro, para o leitor de PDF e o de ecrã. */
+function identificarPdf(doc,titulo){
+  doc.setProperties({title:titulo});doc.setLanguage("pt");doc.viewerPreferences({DisplayDocTitle:true});
+}
 /* Junta os blocos num PDF A4, cada um desenhado pelo html2canvas. `o.nova(el)`:
    o bloco começa folha nova (só o primeiro destes pode ficar por baixo do que
    já está na folha, se lá couber). Os outros continuam a folha; se lá não
@@ -6026,14 +6079,15 @@ function pdfHTML(a,lista,fotos,hoje){
    `o.topo`/`o.baixo`: margens em mm (o PDF da auditoria deixa espaço para o
    cabeçalho e o rodapé). Devolve o documento jsPDF. */
 async function pdfDeBlocos(blocos,op){
-  const o=Object.assign({M:10,topo:10,baixo:10,gap:4,nova:()=>false,onclone:null},op||{});
+  const o=Object.assign({M:10,topo:10,baixo:10,gap:4,nova:()=>false},op||{});
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
   const M=o.M,W=210-2*M,T=o.topo,B=297-o.baixo,H=B-T;
   let y=T,vazia=true,primeira=true;
   for(const el of blocos){
+    let linhas=[],largura=0;
     const cv=await window.html2canvas(el,{scale:1.6,backgroundColor:"#ffffff",windowWidth:794,logging:false,
-      onclone:o.onclone||undefined});
+      onclone:(d,copia)=>{modoImpressao(d);linhas=linhasDeTexto(copia);largura=copia.getBoundingClientRect().width;svgParaImagem(d);}});
     if(!cv.width||!cv.height)continue;
     let w=W,h=cv.height*W/cv.width;
     if(h>H&&h<=H*1.3){w=W*H/h;h=H;}
@@ -6046,6 +6100,7 @@ async function pdfDeBlocos(blocos,op){
     else if(!vazia&&h<=H&&h>B-y){doc.addPage();y=T;}
     if(h<=B-y){
       doc.addImage(cv.toDataURL("image/jpeg",0.82),"JPEG",M+(W-w)/2,y,w,h);
+      escreverTexto(doc,linhas,w/largura,M+(W-w)/2,y,0,Infinity);
       y+=h+o.gap;vazia=false;continue;
     }
     /* Mais alto que uma folha: aos bocados. */
@@ -6056,6 +6111,7 @@ async function pdfDeBlocos(blocos,op){
       const parte=document.createElement("canvas");parte.width=cv.width;parte.height=alt;
       parte.getContext("2d").drawImage(cv,0,feito,cv.width,alt,0,0,cv.width,alt);
       doc.addImage(parte.toDataURL("image/jpeg",0.82),"JPEG",M,y,W,alt/pxPorMm);
+      escreverTexto(doc,linhas,W/largura,M,y,feito*largura/cv.width,(feito+alt)*largura/cv.width);
       feito+=alt;y+=alt/pxPorMm+o.gap;vazia=false;
     }
   }
@@ -6119,8 +6175,8 @@ async function pdfDoPlano(){
   box.innerHTML=planoPdfHTML(grupos,acPor,rotulos,kp,hoje,nomeR);
   try{
     const blocos=[...box.querySelectorAll(":scope > .pdf-folha, :scope > .pdf-unidade")];
-    const doc=await pdfDeBlocos(blocos,{topo:16,baixo:14,gap:0,nova:el=>el.classList.contains("pdf-folha"),
-      onclone:d=>{modoImpressao(d);}});
+    const doc=await pdfDeBlocos(blocos,{topo:16,baixo:14,gap:0,nova:el=>el.classList.contains("pdf-folha")});
+    identificarPdf(doc,"Auditoria 5S · Plano de acção · "+dataCurta(hoje));
     const n=doc.getNumberOfPages();
     for(let k=1;k<=n;k++){
       doc.setPage(k);
@@ -6155,8 +6211,8 @@ async function pdfDaAuditoria(a){
     await Promise.all([...box.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):null));
     const blocos=[...box.querySelectorAll(":scope > .pdf-folha, :scope > .pdf-unidade")];
     const doc=await pdfDeBlocos(blocos,{topo:16,baixo:14,gap:0,
-      nova:el=>el.classList.contains("pdf-folha")||el.classList.contains("pdf-nova"),
-      onclone:d=>{modoImpressao(d);svgParaImagem(d);}});
+      nova:el=>el.classList.contains("pdf-folha")||el.classList.contains("pdf-nova")});
+    identificarPdf(doc,"Auditoria 5S · "+a.service+" · "+dataCurta(a.date));
     const n=doc.getNumberOfPages();
     for(let k=1;k<=n;k++){
       doc.setPage(k);

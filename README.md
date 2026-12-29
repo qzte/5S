@@ -1,6 +1,6 @@
 <!--
   Auditoria 5S · Supermercados Kaizen — README
-  Versão: 4.27.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.28.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Nota: este ficheiro é documentação. Não altera comportamento, formato de dados
         nem API, pelo que acompanha a versão do código em vez de a incrementar.
@@ -8,7 +8,7 @@
 
 # Auditoria 5S · Supermercados Kaizen
 
-**Versão 4.27.0** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
+**Versão 4.28.0** · [Changelog](CHANGELOG.md) · [Semantic Versioning](https://semver.org/lang/pt-BR/)
 
 Lista de verificação 5S para supermercados, em aplicação web de **ficheiro único**:
 auditoria, histórico, análise, relatório imprimível em PDF e editor de perguntas.
@@ -635,6 +635,9 @@ Os pormenores técnicos:
   (Utilizadores, Picking, Reposição, Utilizador e Repositor, Manutenção, e os
   acrescentados), só abaixo de Excelente; cada pergunta nunca se corta entre
   folhas. «Folha X de Y» em cada folha.
+  Desde 4.28.0, por cima da imagem de cada folha vai o mesmo texto, invisível
+  (`linhasDeTexto()`, `escreverTexto()`), para pesquisar, copiar e ler com leitor
+  de ecrã. O PDF do plano de acção também.
 
 ### Testar no PC
 
