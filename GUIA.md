@@ -383,13 +383,28 @@ versão 4.22.0, que registam o tempo.
   auditoria que ficou aberta e esquecida). As atípicas ficam fora das médias e
   dos totais.
 - **Por auditoria, em média** — preparação, trânsito (só externas), terreno e o
-  total. A pós-auditoria (o tempo gasto nas acções) fica para uma próxima fase.
+  total. O que acontece depois está no cartão seguinte.
 - **Trânsito nas externas** — as saídas (viagens desde a base), as auditorias
   externas por saída, o trânsito por saída (com o regresso) e por auditoria.
   Mais auditorias por saída = menos trânsito por auditoria.
 - **Tempo total da equipa** — as horas do ano por fase e em **dias de
   trabalho** (8 h por dia, ou o que estiver em *Config → Serviços e objectivo →
   Dia de trabalho*).
+
+O cartão **Depois da auditoria** mostra, em dias de calendário, o que acontece a
+seguir às auditorias do ano, com internas e externas lado a lado. Não é preciso
+preencher nada: usa as datas que a app já guarda.
+
+- **Até à última acção feita** — os dias desde a auditoria. Só contam as
+  auditorias com todas as acções feitas; o n diz quantas são.
+- **Finalizar a auditoria** — a parte finalizada, os dias até finalizar e as que
+  estão por finalizar.
+- **Fechar as acções** — acções por auditoria, dias até ficarem feitas, as feitas
+  dentro do prazo e as em atraso.
+- **Resultou?** — em quantas acções a pergunta ficou Excelente na auditoria
+  seguinte ao mesmo serviço.
+
+São dias de espera, e não horas de trabalho.
 
 O relatório de cada auditoria mostra também uma linha com o terreno (hora de
 início e de fim, e a duração), a preparação, o trânsito e o regresso.

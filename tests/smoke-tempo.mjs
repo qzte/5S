@@ -87,6 +87,22 @@ check(/dias/.test(await txt("#tempo-equipa")), "o total da equipa em dias: " + a
 check(/Trânsito por auditoria45 min/.test((await txt("#tempo-transito")).replace(/\s+/g, "")) || /45 min/.test(await txt("#tempo-transito")), "o trânsito por auditoria, com o regresso: " + await txt("#tempo-transito"));
 check(/Internas/.test(await txt("#res-card-tempo")), "o resumo do cartão: " + await txt("#res-card-tempo"));
 
+/* 4b. (4.26.0) O cartão Depois da auditoria. */
+await pg.evaluate(() => {
+  const i = audits.find(a => tipoDe(tipos, a.service) === "i"), e = audits.find(a => tipoDe(tipos, a.service) === "e");
+  const mais = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  i.acoes = [{ id: 1, r: "U", texto: "x", prazo: mais(i.date, 9), estado: "feita", feitaEm: mais(i.date, 4), item: 1 },
+    { id: 2, r: "U", texto: "y", prazo: "", estado: "feita", feitaEm: mais(i.date, 10), item: 2 }];
+  e.acoes = [{ id: 1, r: "U", texto: "z", prazo: "2020-01-01", estado: "aberta", feitaEm: "", item: 1 }];
+  renderStats();
+});
+check((await txt("#pos-int b")).trim() === "10 dias", "internas, até à última acção: " + await txt("#pos-int b"));
+check((await txt("#pos-ext b")).trim() === "—" && /0 de 1/.test(await txt("#pos-ext")), "externas, com a acção por fazer: " + await txt("#pos-ext"));
+check(/Dias até ficar feita\s*7/.test(await txt("#pos-acoes")), "dias até ficar feita (4 e 10): " + await txt("#pos-acoes"));
+check((await txt("#pos-acoes b.atraso")).trim() === "1", "a acção externa em atraso");
+check(/1 em atraso/.test(await txt("#res-card-pos")), "o resumo do cartão: " + await txt("#res-card-pos"));
+check(!/próx\. fase/.test(await txt("#an-tempo")), "o cartão do tempo já não diz «próx. fase»");
+
 /* 5. Config: horas por dia. */
 await pg.locator('.tab[data-v="cfg"]').click();
 await pg.locator("#grp-servicos").evaluate(d => { d.open = true; });

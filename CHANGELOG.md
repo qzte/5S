@@ -5,6 +5,19 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.26.0] — 2026-12-29
+
+### Acrescentado
+
+- **Análise → cartão Depois da auditoria**, global, no ano escolhido, com internas e externas em separado e em dias de
+  calendário: da auditoria à última acção feita, finalização (A2 da proposta), fecho das acções e eficácia. Usa datas que a app
+  já guarda; o auditor não preenche nada. Função pura nova: `kpisPosAuditoria()`; `eficaciaAcoes()` aceita o ano.
+- **Testes:** `tests/pos-auditoria.test.js` e `smoke-tempo.mjs` (o cartão).
+
+### Alterado
+
+- **Cartão Tempo de auditoria:** saem as linhas «Pós-auditoria · próx. fase», que passam a ter cartão próprio.
+
 ## [4.25.0] — 2026-12-29
 
 ### Acrescentado

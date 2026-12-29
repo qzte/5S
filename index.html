@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Auditoria 5S · Supermercados Kaizen
-  Versão: 4.25.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.26.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Histórico de versões: ver CHANGELOG.md.
 -->
@@ -511,10 +511,10 @@ details.grp[open]>summary{border-bottom:1px solid var(--line)}
 .tp-t.th b{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
 .tp-t b{text-align:right;font-family:var(--f-sans);font-weight:900;white-space:nowrap}
 .tp-t.tot span,.tp-l.tot span{font-weight:700;font-family:var(--f-sans)}
-.tp-t b.pf,.tp-l b.pf{font-weight:400;font-size:.68rem;color:var(--muted)}
 .tp-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed var(--line);font-size:.8rem}
 .tp-l b{font-family:var(--f-sans);font-weight:900;white-space:nowrap}
 .tp-l b.atip,.tp-t b.atip{color:var(--amber-ink)}
+.tp-t b.atraso{color:var(--red-ink)}
 .kpi.tempo-big{grid-column:1/-1;border-left:5px solid var(--amber)}
 .kpi small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
 .kpi b{display:block;font-size:1.5rem;line-height:1.2;margin:2px 0}
@@ -993,6 +993,11 @@ details.ac-gr[open]>summary{border-bottom:1px solid var(--line)}
   <details class="cm" id="card-tempo" open>
     <summary><span class="ct"><h3>Tempo de auditoria</h3><span class="ct-res" id="res-card-tempo"></span></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="cc"><div id="an-tempo"></div></div>
+  </details>
+  <!-- v4.26.0: o que acontece depois da auditoria (A2 e acções), em dias. -->
+  <details class="cm" id="card-pos" open>
+    <summary><span class="ct"><h3>Depois da auditoria</h3><span class="ct-res" id="res-card-pos"></span></span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="cc"><div id="an-pos"></div></div>
   </details>
   <details class="cm" id="card-svc-ano" open>
     <summary><span class="ct"><h3><span id="svc-ano-tit">Serviços no ano</span></h3><span class="ct-res" id="res-card-svc-ano"></span></span><span class="chev" aria-hidden="true"></span></summary>
@@ -2001,7 +2006,7 @@ function avisoFotos(info,agora){
 }
 
 
-const APP_VERSION="4.25.0";
+const APP_VERSION="4.26.0";
 document.getElementById("app-ver").textContent="v"+APP_VERSION;
 /* v3.6.1: loadArr() garante que `audits` é uma lista, mas não que cada ELEMENTO
    é uma auditoria. Um `[{"service":"x"}]` escrito por outra página da origem
@@ -3737,15 +3742,17 @@ function idadeAcoesAbertas(lista,hoje){
    ficou Excelente (resolvida), subiu sem chegar lá (melhorou) ou não subiu. A
    pergunta emparelha-se pela assinatura (número, tipo e enunciado), não só pelo
    número, porque o editor pode tê-la mudado. Sem auditoria seguinte, sem
-   ligação a uma pergunta ou sem data de conclusão, a acção não entra. */
-function eficaciaAcoes(lista){
+   ligação a uma pergunta ou sem data de conclusão, a acção não entra.
+   v4.26.0: com `ano`, só as acções das auditorias desse ano (a seguinte pode ser
+   do ano a seguir). */
+function eficaciaAcoes(lista,ano){
   const por=new Map();
   [...(lista||[])].filter(a=>a&&Array.isArray(a.scores)&&typeof a.service==="string").sort(ordemCron)
     .forEach(a=>{if(!por.has(a.service))por.set(a.service,[]);por.get(a.service).push(a);});
   let avaliadas=0,resolvidas=0,melhoraram=0,naoMelhoraram=0;
   por.forEach(auds=>auds.forEach((au,k)=>{
     const seg=auds[k+1];
-    if(!seg||!Array.isArray(au.acoes))return;
+    if(!seg||!Array.isArray(au.acoes)||(ano&&String(au.date).slice(0,4)!==String(ano)))return;
     const itA=itemsOf(au),itS=itemsOf(seg);
     au.acoes.forEach(ac=>{
       if(!ac||ac.estado!=="feita"||!ac.item||typeof ac.feitaEm!=="string"||!ac.feitaEm||ac.feitaEm>seg.date)return;
@@ -3761,6 +3768,44 @@ function eficaciaAcoes(lista){
   }));
   return{avaliadas,resolvidas,melhoraram,naoMelhoraram,
     pct:avaliadas?Math.round(resolvidas/avaliadas*100):null};
+}
+
+/* v4.26.0: o que acontece depois da auditoria, em DIAS de calendário, GLOBAL,
+   para internas, externas e todas (com os serviços sem tipo). Das auditorias do
+   ano `ano`, com datas que a app já guarda — nada é pedido ao auditor:
+   - dias: da data da auditoria à última acção feita, só nas auditorias com
+     acções e todas feitas (n, de `comAcoes`);
+   - finalizar (A2): a parte finalizada e os dias até `finalizada` (as anteriores
+     a 3.25.0 não têm a data: contam como finalizadas, sem dias);
+   - acções: por auditoria, dias até ficarem feitas e % no prazo;
+   - eficácia: a pergunta ficou Excelente na auditoria seguinte.
+   «Agora» (por finalizar e em atraso) conta as auditorias de todos os anos. */
+function kpisPosAuditoria(lista,ano,hoje,tipos){
+  const media=v=>v.length?umaCasa(v.reduce((s,x)=>s+x,0)/v.length):null;
+  const grupo=l=>{
+    const doAno=l.filter(a=>typeof a.date==="string"&&a.date.slice(0,4)===String(ano));
+    const fecho=[],fim=[];let comAcoes=0,nAcoes=0,finalizadas=0;
+    doAno.forEach(a=>{
+      if(!porFinalizar(a))finalizadas++;
+      if(a.finalizada&&!porFinalizar(a)){
+        const f=new Date(a.finalizada),d=diasEntre(a.date,new Date(f.getTime()-f.getTimezoneOffset()*6e4).toISOString().slice(0,10));
+        fim.push(Math.max(0,d));}
+      const ac=(Array.isArray(a.acoes)?a.acoes:[]).filter(Boolean);
+      nAcoes+=ac.length;
+      if(!ac.length)return;
+      comAcoes++;
+      if(ac.every(x=>x.estado==="feita"&&typeof x.feitaEm==="string"&&x.feitaEm))
+        fecho.push(Math.max(0,diasEntre(a.date,ac.map(x=>x.feitaEm).sort().pop())));});
+    const dp=desempenhoAcoes(doAno),ef=eficaciaAcoes(l,ano);
+    return{auditorias:doAno.length,comAcoes,dias:{n:fecho.length,media:media(fecho)},
+      finalizar:{pct:doAno.length?Math.round(finalizadas/doAno.length*100):null,n:fim.length,dias:media(fim),
+        porFinalizar:l.filter(porFinalizar).length},
+      acoes:{n:nAcoes,porAuditoria:doAno.length?umaCasa(nAcoes/doAno.length):null,dias:dp.diasMedio,fechadas:dp.fechadas,
+        pctPrazo:dp.pctPrazo,comPrazo:dp.comPrazo,emAtraso:idadeAcoesAbertas(l,hoje).atrasadas},
+      eficacia:{pct:ef.pct,n:ef.avaliadas}};
+  };
+  const val=(lista||[]).filter(Boolean),de=t=>val.filter(a=>tipoDe(tipos,a.service)===t);
+  return{ano,interno:grupo(de("i")),externo:grupo(de("e")),todas:grupo(val)};
 }
 
 /* ---------- Relatório mensal (v3.20.0) ----------
@@ -5319,7 +5364,6 @@ function renderTempo(ano){
     box.innerHTML=`<p class="empty">Sem auditorias com tempo registado em ${ano}. O tempo regista-se nas auditorias novas, desde a versão 4.22.0.</p>`;
     resumoCartao("card-tempo","Sem dados em "+ano);return;}
   const tile=(id,rot,val,sub,cls)=>`<div class="kpi${cls?" "+cls:""}" id="${id}"><small>${rot}</small><b>${val}</b><span>${sub}</span></div>`;
-  const pf=`<b class="pf">próx. fase</b>`;
   const hd2=x=>x?numPT(umaCasa(x/60))+" h":"—";
   const dias=x=>x?numPT(umaCasa(x/60/hd))+" dias":"—";
   const th=`<div class="tp-t th"><span></span><b>Internas</b><b>Externas</b></div>`;
@@ -5337,7 +5381,6 @@ function renderTempo(ano){
     ln("1. Preparação",v(fmtDur(I.prep.media)),v(fmtDur(E.prep.media)))+
     ln("2. Trânsito",v("—"),v(fmtDur(E.transito.media)))+
     ln("3. Terreno",v(fmtDur(I.terreno.media)),v(fmtDur(E.terreno.media)))+
-    ln("4. Pós-auditoria (acções)",pf,pf)+
     ln("Total",v(fmtDur(I.porAuditoria)),v(fmtDur(E.porAuditoria)),"tot")+`</div>`+
     `<div class="mt-sec">Trânsito nas externas · ${ano}</div><div id="tempo-transito">`+
     `<div class="tp-l"><span>Saídas (viagens desde a base)</span><b>${k.saidas.n}</b></div>`+
@@ -5349,12 +5392,42 @@ function renderTempo(ano){
     ln("Preparação",v(hd2(I.prep.total)),v(hd2(E.prep.total)))+
     ln("Trânsito",v("—"),v(hd2(E.transito.total)))+
     ln("Terreno",v(hd2(I.terreno.total)),v(hd2(E.terreno.total)))+
-    ln("Pós-auditoria",pf,pf)+
     ln("Total",v(hd2(I.total)),v(hd2(E.total)),"tot")+
     ln("Dias de trabalho",v(dias(I.total)),v(dias(E.total)),"tot")+`</div>`+
     `<div class="tp-l tot"><span>Equipa, no total</span><b id="tempo-equipa">${hd2(T.total)} · ${dias(T.total)}</b></div>`+
     `<p class="an-nota" style="margin-top:6px">1 dia de trabalho = ${numPT(hd)} h (muda-se em Config → Serviços e objectivo). Os totais da equipa juntam também os serviços sem tipo.</p>`;
   resumoCartao("card-tempo",["Internas "+fmtDur(I.porAuditoria),"externas "+fmtDur(E.porAuditoria),dias(T.total)+" no ano"].join(" · "));
+}
+/* v4.26.0: o cartão Depois da auditoria (kpisPosAuditoria). */
+function renderCartaoPos(ano,hoje){
+  const box=document.getElementById("an-pos");
+  if(!box)return;
+  const k=kpisPosAuditoria(audits,ano,hoje,tipos),I=k.interno,E=k.externo,T=k.todas;
+  if(!T.auditorias){
+    box.innerHTML=`<p class="empty">Sem auditorias em ${ano}.</p>`;resumoCartao("card-pos","Sem dados em "+ano);return;}
+  const num=x=>x==null?"—":numPT(x),pct=x=>x==null?"—":x+" %",dias=x=>x==null?"—":numPT(x)+(x===1?" dia":" dias");
+  const tile=(id,rot,g,sub,cls)=>`<div class="kpi${cls?" "+cls:""}" id="${id}"><small>${rot}</small><b>${dias(g.dias.media)}</b><span>${sub}</span></div>`;
+  const th=`<div class="tp-t th"><span></span><b>Internas</b><b>Externas</b></div>`;
+  const ln=(rot,a,b,cls)=>`<div class="tp-t"><span>${rot}</span>`+[a,b].map(x=>`<b${cls&&x?` class="${cls}"`:""}>${x}</b>`).join("")+`</div>`;
+  box.innerHTML=`<p class="an-nota">Da data da auditoria até a última acção ficar feita, em dias de calendário e em todos os serviços. São dias de espera, não horas de trabalho.</p>`+
+    `<div class="kpi-grelha">`+tile("pos-dias","Até à última acção feita · "+ano,T,
+      T.comAcoes?"n = "+T.dias.n+" de "+T.comAcoes+" auditoria(s) com acções"+(T.dias.n<T.comAcoes?"; as outras ainda têm acções por fazer":""):"sem auditorias com acções","tempo-big")+
+    tile("pos-int","Internas",I,"n = "+I.dias.n+" de "+I.comAcoes)+tile("pos-ext","Externas",E,"n = "+E.dias.n+" de "+E.comAcoes)+`</div>`+
+    `<div class="mt-sec">1. Finalizar a auditoria</div><div id="pos-finalizar">${th}`+
+    ln("Auditorias em "+ano+" (n)",I.auditorias,E.auditorias)+ln("Finalizadas",pct(I.finalizar.pct),pct(E.finalizar.pct))+
+    ln("Dias até finalizar",num(I.finalizar.dias),num(E.finalizar.dias))+
+    ln("Por finalizar agora",I.finalizar.porFinalizar,E.finalizar.porFinalizar,"atip")+`</div>`+
+    `<div class="mt-sec">2. Fechar as acções</div><div id="pos-acoes">${th}`+
+    ln("Acções por auditoria",num(I.acoes.porAuditoria),num(E.acoes.porAuditoria))+
+    ln("Acções feitas (n)",I.acoes.fechadas,E.acoes.fechadas)+
+    ln("Dias até ficar feita",num(I.acoes.dias),num(E.acoes.dias))+
+    ln("Feitas dentro do prazo",pct(I.acoes.pctPrazo),pct(E.acoes.pctPrazo))+
+    ln("Em atraso agora",I.acoes.emAtraso,E.acoes.emAtraso,"atraso")+`</div>`+
+    `<div class="mt-sec">3. Resultou?</div><div id="pos-eficacia">${th}`+
+    ln("Pergunta ficou Excelente",pct(I.eficacia.pct),pct(E.eficacia.pct))+ln("Acções avaliadas (n)",I.eficacia.n,E.eficacia.n)+`</div>`+
+    `<p class="an-nota" style="margin-top:6px">Visto na auditoria seguinte ao mesmo serviço. «Agora» conta as auditorias de todos os anos. Os serviços sem tipo só entram no número de cima.</p>`;
+  const atr=T.acoes.emAtraso;
+  resumoCartao("card-pos",["Internas "+dias(I.dias.media),"externas "+dias(E.dias.media),atr?atr+" em atraso":""].filter(Boolean).join(" · "));
 }
 function renderManutencao(ano,hoje){
   const box=document.getElementById("an-manut");
@@ -5475,6 +5548,7 @@ function renderKpis(){
     (services||[]).length?k.porAuditar.length+" não auditados":"",reinc.length?reinc.length+(reinc.length===1?" reincidência":" reincidências"):""].filter(Boolean).join(" · ")||"—");
   renderManutencao(anoKpis,hoje);
   renderTempo(anoKpis);
+  renderCartaoPos(anoKpis,hoje);
   /* v4.18.0: os botões estão no cartão dos serviços (kpis-svc), já não em #kpis. */
   (boxSvc||box).querySelectorAll("[data-kpi-plano]").forEach(b=>b.onclick=()=>{
     const x=k.abaixo[+b.dataset.kpiPlano],a=x&&audits.find(y=>y.id===x.ultimaId);
