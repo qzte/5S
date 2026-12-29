@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Auditoria 5S · Supermercados Kaizen
-  Versão: 4.28.0 (Semantic Versioning — MAJOR.MINOR.PATCH)
+  Versão: 4.28.1 (Semantic Versioning — MAJOR.MINOR.PATCH)
   Repositório: https://github.com/qzte/5S
   Histórico de versões: ver CHANGELOG.md.
 -->
@@ -2060,7 +2060,7 @@ function avisoFotos(info,agora){
 }
 
 
-const APP_VERSION="4.28.0";
+const APP_VERSION="4.28.1";
 document.getElementById("app-ver").textContent="v"+APP_VERSION;
 /* v3.6.1: loadArr() garante que `audits` é uma lista, mas não que cada ELEMENTO
    é uma auditoria. Um `[{"service":"x"}]` escrito por outra página da origem
@@ -3864,7 +3864,7 @@ function kpisPosAuditoria(lista,ano,hoje,tipos){
 
 /* ---------- Relatório mensal (v3.20.0) ----------
    Um resumo do mês para a direcção: a média e as auditorias do mês face ao
-   anterior, cada serviço (os da lista e os que tiveram auditoria), os pilares
+   anterior, cada serviço auditado no mês (4.28.1), os pilares
    e os responsáveis, as perguntas que mais falharam e o plano de acção. Puro,
    para ser testado sem DOM. `mes` é AAAA-MM; `hoje` limita o mês em curso
    (as acções contam «até hoje», não até ao fim do mês). */
@@ -3879,17 +3879,17 @@ function mesesRelatorio(lista,hoje){
   (lista||[]).forEach(a=>{const m=a&&typeof a.date==="string"?a.date.slice(0,7):"";if(/^\d{4}-\d{2}$/.test(m)&&m<=atual)ms.add(m);});
   return [...ms].sort().reverse();
 }
-function resumoMensal(lista,mes,svcs,hoje){
+function resumoMensal(lista,mes,hoje){
   const todas=(lista||[]).filter(a=>a&&typeof a.date==="string").sort(ordemCron);
   const fim=fimDoMes(mes),ref=fim<hoje?fim:hoje,ant=mesAnterior(mes);
   const doMes=todas.filter(a=>a.date.slice(0,7)===mes),doAnt=todas.filter(a=>a.date.slice(0,7)===ant);
   const media=l=>l.length?avg(l.map(total)):null;
   const delta=(x,y)=>x!=null&&y!=null?x-y:null;
-  const nomes=[...new Set([...(svcs||[]),...doMes.map(a=>a.service)])];
+  const nomes=[...new Set(doMes.map(a=>a.service))];
   const porServico=nomes.map(sv=>{
     const l=doMes.filter(a=>a.service===sv),m=media(l),ma=media(doAnt.filter(a=>a.service===sv));
-    return{service:sv,n:l.length,media:m,ultima:l.length?total(l[l.length-1]):null,mediaAnt:ma,delta:delta(m,ma)};
-  }).sort((x,y)=>(x.media==null)-(y.media==null)||(x.media||0)-(y.media||0)||x.service.localeCompare(y.service));
+    return{service:sv,n:l.length,media:m,ultima:total(l[l.length-1]),mediaAnt:ma,delta:delta(m,ma)};
+  }).sort((x,y)=>x.media-y.media||x.service.localeCompare(y.service));
   /* Média de cada eixo (pilar ou responsável) nas auditorias que o têm. */
   const eixos=(l,campo)=>{
     const ms=l.map(a=>metricas(a)[campo]);
@@ -4545,7 +4545,7 @@ function barrasEixo(l){
 function openMensal(mes){
   relatorioId=null;
   document.title=tituloMensal(mes);
-  const r=resumoMensal(audits,mes,services,hojeISO());
+  const r=resumoMensal(audits,mes,hojeISO());
   const t=r.media==null?null:badge(r.media);
   const nome=nomeMes(mes);
   document.getElementById("view-report").innerHTML=`
@@ -4560,10 +4560,10 @@ function openMensal(mes){
   <div class="page" id="mensal-1">
   <div class="card"><h3 style="margin-bottom:10px">Por serviço</h3>
     ${r.porServico.length?`<table id="mensal-svc"><tr><th>Serviço</th><th>Auditorias</th><th>Média</th><th>Última</th><th>Face ao mês anterior</th></tr>
-    ${r.porServico.map(x=>`<tr${x.n?"":' class="no-print"'}><td>${esc(x.service)}</td><td>${x.n}</td>
-      <td>${x.media==null?'<span style="color:var(--muted)">Sem auditoria</span>':`<span class="pill" style="background:${x.media>=80?"var(--green)":x.media>=50?"var(--amber-bg)":"var(--red)"}">${x.media}</span>`}</td>
-      <td>${x.ultima==null?"—":x.ultima}</td><td>${deltaHTML(x.delta)}</td></tr>`).join("")}</table>`
-    :`<p class="empty">Sem serviços.</p>`}</div>
+    ${r.porServico.map(x=>`<tr><td>${esc(x.service)}</td><td>${x.n}</td>
+      <td><span class="pill" style="background:${x.media>=80?"var(--green)":x.media>=50?"var(--amber-bg)":"var(--red)"}">${x.media}</span></td>
+      <td>${x.ultima}</td><td>${deltaHTML(x.delta)}</td></tr>`).join("")}</table>`
+    :`<p class="empty">Sem serviços auditados neste mês.</p>`}</div>
   ${r.pilares.length?`<div class="card"><h3 style="margin-bottom:10px">Por pilar 5S <small style="color:var(--muted);font-weight:400">(face ao mês anterior)</small></h3>
     ${radarSVG(r.pilares,"#1f6f50")}<div style="margin-top:14px">${barrasEixo(r.pilares)}</div></div>`:""}
   ${r.responsaveis.length?`<div class="card"><h3 style="margin-bottom:10px">Por responsável</h3>${barrasEixo(r.responsaveis)}</div>`:""}
