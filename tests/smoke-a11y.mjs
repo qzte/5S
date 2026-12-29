@@ -184,6 +184,62 @@ for (const modo of ["light", "dark"]) {
   await ctx.close();
 }
 
+/* 4.27.0: contraste do texto de ajuda dos campos e do erro no editor, letra de
+   12 px no mínimo, botão desactivado que se distingue, e telemóvel ao baixo. */
+for (const modo of ["light", "dark"]) {
+  const ctx = await b.newContext({ colorScheme: modo, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", e => erros.push("4.27 " + modo + ": " + e));
+  await ligarDialogos(pg, () => ({ campo: "3758", botao: "Confirmar" }));
+  await pg.goto(URL);
+  await pg.evaluate(() => {
+    const it = ITEMS.map(x => Object.assign({}, x));
+    localStorage.setItem("audits", JSON.stringify([1, 2, 3].map(id => ({ id, service: "Loja A", date: hojeISO(), verif: "V",
+      scores: it.map((_, i) => (i + id) % 3), raw: it.map(() => null), tgts: it.map(() => null), items: it }))));
+    localStorage.setItem("services", JSON.stringify(["Loja A"]));
+  });
+  await pg.reload();
+  const t = m => `[4.27 ${modo}] ${m}`;
+  await pg.evaluate(() => {
+    const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+      return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    window.__razao = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+    /* Letras com menos de 12 px à vista; no SVG conta a escala do desenho. */
+    window.__pequenas = () => { const m = new Set(), w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const e = w.currentNode.parentElement;
+        if (!w.currentNode.data.trim() || !e.checkVisibility() || e.closest(".sr-only,script,style,#view-pdf")) continue;
+        const px = parseFloat(getComputedStyle(e).fontSize) * (e.ownerSVGElement ? e.getScreenCTM().a : 1);
+        if (px < 11.7) m.add(w.currentNode.data.trim().slice(0, 20) + " " + px.toFixed(1)); }
+      return [...m]; };
+  });
+  const ph = await pg.evaluate(() => { const c = document.getElementById("f-verif");
+    return window.__razao(getComputedStyle(c, "::placeholder").color, getComputedStyle(c).backgroundColor); });
+  ok(ph >= 4.5, t("texto de ajuda dos campos: " + ph.toFixed(2) + ":1"));
+  const letra = async n => { const l = await pg.evaluate(() => window.__pequenas());
+    ok(!l.length, t(`${n}: letra com menos de 12 px: ${l.slice(0, 4).join(" | ")}`)); };
+  await letra("Auditar");
+  await pg.locator("[data-v=stats]").click(); await letra("Análise");
+  await pg.locator("[data-v=history]").click(); await letra("Histórico");
+  await pg.locator("[data-rep='0']").click(); await letra("Relatório");
+  await pg.locator("[data-v=cfg]").click(); await abrirGruposCfg(pg); await letra("Configuração");
+  const [des, act] = await pg.evaluate(() => ["btn-pasta-agora", "btn-telemovel"].map(i => {
+    const e = document.getElementById(i); return { off: e.disabled, cor: getComputedStyle(e).color }; }));
+  ok(des.off && !act.off && des.cor !== act.cor, t("o botão desactivado devia distinguir-se do activo"));
+  await pg.locator("#btn-askpin").click(); await semDialogo(pg);
+  await pg.locator("[data-edc]").first().fill("");
+  await pg.locator("[data-edtp]").first().selectOption({ index: 1 });
+  const er = await pg.evaluate(() => { const e = [...document.querySelectorAll(".ed-item .hint")].find(x => /sem texto/.test(x.textContent));
+    return e ? window.__razao(getComputedStyle(e).color, getComputedStyle(e.closest(".ed-item")).backgroundColor) : 0; });
+  ok(er >= 4.5, t("erro no editor: " + er.toFixed(2) + ":1"));
+  await letra("Editor de perguntas");
+  await ctx.close();
+}
+{ const pg = await b.newPage({ viewport: { width: 740, height: 360 } });
+  await pg.goto(URL);
+  const fixo = await pg.evaluate(() => document.getElementById("aud-prog").offsetHeight + document.querySelector("nav").offsetHeight);
+  ok(fixo <= 100, `ao baixo (360 px), as barras fixas ocupam ${fixo} px`);
+  await pg.close(); }
+
 await b.close();
 console.log(erros.length ? "ERROS JS:\n" + erros.join("\n") : "sem erros de JS");
 console.log(falhas.length ? "FALHAS:\n" + falhas.join("\n") : "smoke de acessibilidade OK");

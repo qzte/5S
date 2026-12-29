@@ -64,6 +64,7 @@ check(await pg.locator("[data-pick='1']").inputValue() === "2",
   "acrescentar um serviço não devia apagar as respostas já dadas");
 
 /* ---- 4. Descartar limpa o formulário e o rascunho. ---- */
+await pg.locator("#draft-banner summary").click();   /* 4.27.0: o aviso abre ao tocar no título */
 await pg.locator("#btn-descartar").click();
 await semDialogo(pg);
 check(await rascunho() === null, "descartar devia apagar o rascunho");
