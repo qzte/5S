@@ -125,8 +125,8 @@ fecha-o e leva às perguntas; para corrigir, toque no título.
 
 **Pode fechar a app a meio.** A auditoria por terminar — respostas, nomes,
 notas, acções, prazos e fotos — fica guardada no dispositivo a cada alteração, e volta ao reabrir. O
-cartão *Auditoria por terminar* diz quando foi guardada; **Descartar e começar
-de novo** apaga-a. Só entra no Histórico ao carregar em *Guardar auditoria*.
+cartão *Auditoria por terminar* abre ao tocar no título: diz quando foi guardada, e **Descartar e
+começar de novo** apaga-a. Só entra no Histórico ao carregar em *Guardar auditoria*.
 
 ## Depois da auditoria
 
@@ -453,7 +453,7 @@ Os dados só existem neste dispositivo. Faça cópias com regularidade e guarde-
   primeiro; o que a outra pessoa gravou fica em `copias-backup/`). Não grave por cima sem falar com ela.
 - **Lembrete.** A app avisa no topo quando nunca foi feita uma cópia, ou quando
   há auditorias por copiar há uma semana ou mais (ou cinco ou mais).
-  *Lembrar amanhã* adia o aviso.
+  Toque no título do aviso para ler o porquê; *Lembrar amanhã*, lá dentro, adia-o.
 - **Fotos por copiar.** A cópia normal não leva fotos, por isso a app conta à
   parte as fotos novas ou trocadas desde a última cópia *com fotos*. Quando
   são cinco ou mais, ou passou uma semana, o aviso traz o botão **Exportar com

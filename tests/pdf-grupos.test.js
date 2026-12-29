@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const { buildContext } = require("./harness.js");
 
 const ctx = buildContext(
-  ["gruposPdf", "pdfHTML", "textoPresentes", "byPillar", "byResp", "radarSVG", "anteriorDe", "ordemCron",
+  ["gruposPdf", "pdfHTML", "textoPresentes", "byPillar", "byResp", "partirNome", "radarSVG", "anteriorDe", "ordemCron",
    "acoesPendentes", "estadoAcao", "obsOf", "dataCurta", "legendaPontuacao", "colTotals", "aplicarResps",
    "sanitizeResps", "normItem", "classify", "fixedKey"],
   ["ITEMS", "itemsOf", "LBL", "badge", "ORDEM_PDF", "ESTADO_ACAO"]);

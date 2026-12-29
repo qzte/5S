@@ -5,6 +5,26 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere a [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [4.27.0] — 2026-12-29
+
+### Alterado
+
+- **Letra maior no ecrã:** nada abaixo de 12 px, radares e gráficos incluídos num telemóvel de 390 px. Os cerca de 30 tamanhos
+  de letra passam a uma escala de sete (`--fs-…`). No papel a letra fica quase como era.
+- **Radares:** letra maior e nomes compridos em duas linhas; o desenho fica um pouco mais pequeno.
+- **Avisos numa só linha:** a cópia de segurança em falta e a auditoria por terminar deixam de empurrar o formulário. O texto,
+  *Lembrar amanhã* e *Descartar e começar de novo* abrem ao tocar no título.
+- **Telemóvel ao baixo:** a barra de progresso fica numa linha, o menu mais baixo, e os filtros da Análise não ficam presos ao topo.
+- **Análise:** todos os cartões de números com o mesmo desenho.
+- **Tabelas do relatório no telemóvel** mais justas, para se ver mais da última coluna.
+
+### Corrigido
+
+- **Contraste:** o erro de uma pergunta no editor, no tema escuro (2,7:1), e o texto de ajuda dentro dos campos (3,8:1 no
+  escuro) passam os 4,5:1.
+- **Botões desactivados** distinguem-se dos activos; os outros respondem ao rato por cima e ao premir.
+- **Testes:** `smoke-a11y.mjs` verifica o contraste, a letra mínima, o botão desactivado e as barras com o telemóvel ao baixo.
+
 ## [4.26.0] — 2026-12-29
 
 ### Acrescentado
